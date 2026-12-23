@@ -223,6 +223,13 @@ function bindLoginEvents() {
 /* ==================== APP INIT ==================== */
 async function initApp() {
   applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+  const dateEl = document.getElementById('currentDateText');
+  if (dateEl) {
+    const now = new Date();
+    const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    dateEl.textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+  }
 
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) {
@@ -424,7 +431,7 @@ function renderUnitCardHtml(contract, u, idx) {
   const pdfChipsHtml = pdfs.map((p, pIdx) => `
     <span class="pdf-chip">
       <i data-lucide="file-text" style="width:13px;height:13px;"></i>
-      <button type="button" onclick="previewPdf('${p.id}', '${p.name.replace(/'/g, '')}')">${p.name}</button>
+      <button type="button" onclick="previewPdf('${p.id}', '${p.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;')}')">${p.name}</button>
       <button type="button" title="Hapus lampiran" onclick="removePdfAttachment('${contract.id}', ${idx}, ${pIdx})">✕</button>
     </span>
   `).join('');
@@ -562,6 +569,7 @@ window.handlePdfUpload = async function(event, contractId, unitIdx) {
   c.units[unitIdx].lastUpdate = new Date().toISOString().slice(0, 10);
   logActivity(`Lampiran PDF ditambahkan`, `${file.name} pada ${c.units[unitIdx].name}`);
   saveState();
+  event.target.value = '';
   renderAll(document.getElementById('globalSearch').value);
 };
 
@@ -1015,7 +1023,9 @@ function bindControls() {
   document.getElementById('modalClose').addEventListener('click', closeModal);
   document.getElementById('pdfModalClose').addEventListener('click', () => {
     document.getElementById('pdfModalBackdrop').classList.remove('open');
-    document.getElementById('pdfPreviewFrame').src = '';
+    const frame = document.getElementById('pdfPreviewFrame');
+    if (frame.src && frame.src.startsWith('blob:')) URL.revokeObjectURL(frame.src);
+    frame.src = '';
   });
 }
 
