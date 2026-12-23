@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'monitor_teknik_icbp_v4';
+const STORAGE_KEY = 'monitor_teknik_icbp_v5';
 const THEME_KEY = 'monitor_teknik_icbp_theme';
 const AUTH_KEY = 'monitor_teknik_icbp_auth';
 const PDF_DB_NAME = 'icbp_pdf_attachments_db';
@@ -102,6 +102,15 @@ function getNextServiceBadge(isoDate) {
     return { text: `Mendekati (H-${diffDays})`, cls: 'pill-amber', level: 'soon' };
   }
   return { text: `H-${diffDays}`, cls: 'pill-emerald', level: 'ok' };
+}
+
+function getContractStatus(startDate, endDate) {
+  if (!startDate || !endDate) return 'Non-Aktif';
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const start = new Date(startDate + 'T00:00:00');
+  const end = new Date(endDate + 'T00:00:00');
+  return (today >= start && today <= end) ? 'Aktif' : 'Non-Aktif';
 }
 
 /* ==================== THEME & AUTH ==================== */
@@ -279,7 +288,7 @@ function renderAll(searchQuery = '') {
 
 function updateKPIs() {
   const totalContracts = appState.contracts.length;
-  const activeContracts = appState.contracts.filter(c => c.status === 'Aktif').length;
+  const activeContracts = appState.contracts.filter(c => getContractStatus(c.startDate, c.endDate) === 'Aktif').length;
   const alertContracts = appState.contracts.filter(c => {
     const b = getNextServiceBadge(c.nextServiceDate);
     return b.level === 'overdue' || b.level === 'soon';
@@ -289,7 +298,7 @@ function updateKPIs() {
   const avgReady = (appState.equipment.reduce((acc, e) => acc + e.readiness, 0) / appState.equipment.length).toFixed(1);
 
   document.getElementById('kpiContracts').textContent = totalContracts;
-  document.getElementById('kpiContractsTrend').textContent = `↑ ${activeContracts} Aktif • ${totalContracts - activeContracts} Proses`;
+  document.getElementById('kpiContractsTrend').textContent = `${activeContracts} Aktif • ${totalContracts - activeContracts} Non-Aktif`;
   document.getElementById('kpiReadiness').textContent = `${avgReady}%`;
   document.getElementById('kpiTasks').textContent = openTasks;
   document.getElementById('kpiTasksSub').textContent = `${highTasks} Prioritas Tinggi`;
@@ -314,7 +323,7 @@ function renderSchedules() {
         </div>
         <div class="schedule-info">
           <h4>${c.category}</h4>
-          <p>${c.vendor} • Asset: ${c.assetCode}</p>
+          <p>${c.vendor} • ${(c.units || []).length} Unit</p>
         </div>
         <span class="pill ${badge.cls}">${badge.text}</span>
       </div>
@@ -346,16 +355,18 @@ function renderActivities() {
 function renderContractsTable(q = '') {
   const statusFilter = document.getElementById('filterContractStatus').value;
   const rows = appState.contracts.filter(c => {
-    const matchStatus = statusFilter === 'ALL' || c.status === statusFilter;
-    const unitText = (c.units || []).map(u => `${u.name} ${u.proposalNo || ''} ${u.proposalTitle || ''} ${u.recommendation || ''}`).join(' ');
-    const matchQuery = !q || `${c.category} ${c.assetCode} ${c.vendor} ${c.contractNo} ${unitText}`.toLowerCase().includes(q);
+    const computedStatus = getContractStatus(c.startDate, c.endDate);
+    const matchStatus = statusFilter === 'ALL' || computedStatus === statusFilter;
+    const unitText = (c.units || []).map(u => `${u.name} ${u.assetCode || ''} ${u.capacity || ''} ${u.proposalNo || ''} ${u.proposalTitle || ''} ${u.recommendation || ''}`).join(' ');
+    const matchQuery = !q || `${c.category} ${c.vendor} ${unitText}`.toLowerCase().includes(q);
     return matchStatus && matchQuery;
   });
 
   const tbody = document.getElementById('contractsTableBody');
   tbody.innerHTML = rows.map(c => {
     const isExpanded = expandedIds.has(c.id);
-    const pillCls = c.status === 'Aktif' ? 'pill-emerald' : (c.status === 'Perpanjangan' ? 'pill-amber' : 'pill-blue');
+    const computedStatus = getContractStatus(c.startDate, c.endDate);
+    const pillCls = computedStatus === 'Aktif' ? 'pill-emerald' : 'pill-pink';
     const dueBadge = getNextServiceBadge(c.nextServiceDate);
     const units = c.units || [];
 
@@ -372,10 +383,8 @@ function renderContractsTable(q = '') {
           <strong>${c.category}</strong>
           <div style="font-size:0.69rem;color:var(--text-muted);margin-top:2px;">${units.length} Unit Terdaftar</div>
         </td>
-        <td><code style="font-size:0.74rem;color:var(--cyan);">${c.assetCode || '-'}</code></td>
         <td>${c.acquisitionYear || '-'}</td>
         <td>${c.vendor}</td>
-        <td>${c.contractNo}</td>
         <td style="white-space:nowrap;">${formatIndoDate(c.startDate)}</td>
         <td style="white-space:nowrap;">${formatIndoDate(c.endDate)}</td>
         <td>
@@ -384,7 +393,7 @@ function renderContractsTable(q = '') {
             <span class="pill ${dueBadge.cls}">${dueBadge.text}</span>
           </div>
         </td>
-        <td><span class="pill ${pillCls}">${c.status}</span></td>
+        <td><span class="pill ${pillCls}">${computedStatus}</span></td>
         <td onclick="event.stopPropagation();" style="white-space:nowrap;">
           <button type="button" class="btn-icon-sm" title="Edit Kontrak" onclick="openContractModal('${c.id}')">
             <i data-lucide="pencil"></i>
@@ -396,7 +405,7 @@ function renderContractsTable(q = '') {
       </tr>
       ${isExpanded ? `
       <tr class="drawer-row">
-        <td colspan="11">
+        <td colspan="9">
           <div class="drawer-container">
             <div class="drawer-header">
               <h4>
@@ -457,6 +466,14 @@ function renderUnitCardHtml(contract, u, idx) {
       </div>
 
       <div class="unit-meta-grid">
+        <div class="meta-box">
+          <span class="meta-label">Kode Asset</span>
+          <div class="meta-value"><code style="font-size:0.75rem;color:var(--cyan);font-weight:700;">${u.assetCode || '-'}</code></div>
+        </div>
+        <div class="meta-box">
+          <span class="meta-label">Kapasitas</span>
+          <div class="meta-value"><strong>${u.capacity || '-'}</strong></div>
+        </div>
         <div class="meta-box">
           <span class="meta-label">Terakhir Kontrak Service</span>
           <div class="meta-value">${formatIndoDate(u.lastServiceDate)}</div>
@@ -624,21 +641,15 @@ window.openContractModal = function(contractId = null) {
     <div class="form-grid-2">
       <label>Kategori Utility<input name="category" required value="${existing ? existing.category : ''}" placeholder="Contoh: Boiler & Steam System" /></label>
       <label>Nama Singkat (Grafik)<input name="shortName" required value="${existing ? existing.shortName : ''}" placeholder="Contoh: Boiler" /></label>
-      <label>Kode Asset<input name="assetCode" required value="${existing ? existing.assetCode : ''}" placeholder="Contoh: AST-UTL-BLR-01" /></label>
       <label>Tahun Akuisisi<input name="acquisitionYear" required value="${existing ? existing.acquisitionYear : '2020'}" placeholder="Contoh: 2018" /></label>
       <label>Vendor / Kontraktor<input name="vendor" required value="${existing ? existing.vendor : ''}" /></label>
-      <label>No. Kontrak / PR<input name="contractNo" required value="${existing ? existing.contractNo : ''}" /></label>
       <label>Awal Kontrak Service<input type="date" name="startDate" required value="${existing ? existing.startDate : '2026-07-01'}" /></label>
       <label>Akhir Kontrak Service<input type="date" name="endDate" required value="${existing ? existing.endDate : '2027-06-30'}" /></label>
-      <label>Kedatangan Kontrak Selanjutnya<input type="date" name="nextServiceDate" required value="${existing ? existing.nextServiceDate : '2026-12-28'}" /></label>
-      <label>Status
-        <select name="status">
-          <option ${existing?.status === 'Aktif' ? 'selected' : ''}>Aktif</option>
-          <option ${existing?.status === 'Perpanjangan' ? 'selected' : ''}>Perpanjangan</option>
-          <option ${existing?.status === 'Review PR' ? 'selected' : ''}>Review PR</option>
-        </select>
-      </label>
+      <label style="grid-column: 1 / -1;">Kedatangan Kontrak Selanjutnya<input type="date" name="nextServiceDate" required value="${existing ? existing.nextServiceDate : '2026-12-28'}" /></label>
     </div>
+    <p style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">
+      Status kontrak dihitung otomatis (<strong>Aktif</strong> jika tanggal hari ini berada di antara Awal &amp; Akhir Kontrak, selain itu <strong>Non-Aktif</strong>). Kode Asset &amp; Kapasitas diisi di dalam dropdown per unit.
+    </p>
     <div class="modal-actions">
       <button type="button" class="btn-secondary" onclick="closeModal()">Batal</button>
       <button type="submit" class="btn-primary">Simpan Kontrak</button>
@@ -650,29 +661,23 @@ window.openContractModal = function(contractId = null) {
     if (existing) {
       existing.category = fd.get('category');
       existing.shortName = fd.get('shortName');
-      existing.assetCode = fd.get('assetCode');
       existing.acquisitionYear = fd.get('acquisitionYear');
       existing.vendor = fd.get('vendor');
-      existing.contractNo = fd.get('contractNo');
       existing.startDate = fd.get('startDate');
       existing.endDate = fd.get('endDate');
       existing.nextServiceDate = fd.get('nextServiceDate');
-      existing.status = fd.get('status');
-      logActivity('Kontrak diperbarui', `${existing.category} (${existing.assetCode})`);
+      logActivity('Kontrak diperbarui', `${existing.category} (${getContractStatus(existing.startDate, existing.endDate)})`);
     } else {
       const newId = `cat_${Date.now()}`;
       appState.contracts.push({
         id: newId,
         category: fd.get('category'),
         shortName: fd.get('shortName'),
-        assetCode: fd.get('assetCode'),
         acquisitionYear: fd.get('acquisitionYear'),
         vendor: fd.get('vendor'),
-        contractNo: fd.get('contractNo'),
         startDate: fd.get('startDate'),
         endDate: fd.get('endDate'),
         nextServiceDate: fd.get('nextServiceDate'),
-        status: fd.get('status'),
         units: []
       });
       expandedIds.add(newId);
@@ -694,6 +699,8 @@ window.openUnitModal = function(contractId, unitIdx) {
   form.innerHTML = `
     <div class="form-grid-2">
       <label>Nama Unit<input name="name" required value="${existing ? existing.name : ''}" placeholder="Contoh: Boiler Unit #1" /></label>
+      <label>Kode Asset<input name="assetCode" value="${existing ? (existing.assetCode || '') : ''}" placeholder="Contoh: ABCD / AST-UTL-BLR-01" /></label>
+      <label>Kapasitas<input name="capacity" value="${existing ? (existing.capacity || '') : ''}" placeholder="Contoh: 10 Ton/jam / 75 kW" /></label>
       <label>Status Unit
         <select name="status">
           <option ${existing?.status === 'Normal / OK' ? 'selected' : ''}>Normal / OK</option>
@@ -721,6 +728,8 @@ window.openUnitModal = function(contractId, unitIdx) {
     const fd = new FormData(form);
     const payload = {
       name: fd.get('name'),
+      assetCode: fd.get('assetCode'),
+      capacity: fd.get('capacity'),
       status: fd.get('status'),
       lastUpdate: fd.get('lastUpdate'),
       lastServiceDate: fd.get('lastServiceDate'),
@@ -841,13 +850,12 @@ function renderCharts() {
   const mode = document.getElementById('donutFilter').value;
   let dLabels, dValues, dColors, totalVal;
   if (mode === 'contracts') {
-    dLabels = ['Aktif', 'Perpanjangan', 'Review PR'];
+    dLabels = ['Aktif', 'Non-Aktif'];
     dValues = [
-      appState.contracts.filter(c => c.status === 'Aktif').length,
-      appState.contracts.filter(c => c.status === 'Perpanjangan').length,
-      appState.contracts.filter(c => c.status === 'Review PR').length
+      appState.contracts.filter(c => getContractStatus(c.startDate, c.endDate) === 'Aktif').length,
+      appState.contracts.filter(c => getContractStatus(c.startDate, c.endDate) === 'Non-Aktif').length
     ];
-    dColors = ['#0ea5e9', '#f59e0b', '#8b5cf6'];
+    dColors = ['#10b981', '#f43f5e'];
     totalVal = appState.contracts.length;
   } else {
     dLabels = ['Selesai', 'In Progress', 'Open'];
@@ -939,9 +947,9 @@ function bindControls() {
   document.getElementById('tickerNext').addEventListener('click', () => { tickerIndex = (tickerIndex + 1) % TICKER_ITEMS.length; updateTicker(); });
 
   const exportCsv = () => {
-    const headers = ['Kategori', 'KodeAsset', 'TahunAkuisisi', 'Vendor', 'NoKontrak', 'AwalKontrak', 'AkhirKontrak', 'KedatanganSelanjutnya', 'Status'];
+    const headers = ['Kategori', 'TahunAkuisisi', 'Vendor', 'AwalKontrak', 'AkhirKontrak', 'KedatanganSelanjutnya', 'StatusOtomatis'];
     const lines = [headers.join(',')].concat(
-      appState.contracts.map(c => [`"${c.category}"`, c.assetCode, c.acquisitionYear, `"${c.vendor}"`, c.contractNo, c.startDate, c.endDate, c.nextServiceDate, c.status].join(','))
+      appState.contracts.map(c => [`"${c.category}"`, c.acquisitionYear, `"${c.vendor}"`, c.startDate, c.endDate, c.nextServiceDate, getContractStatus(c.startDate, c.endDate)].join(','))
     );
     const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
@@ -960,16 +968,13 @@ function bindControls() {
       const lines = ev.target.result.trim().split('\n').slice(1);
       lines.forEach(line => {
         const cols = line.split(',').map(s => s.replace(/^"|"$/g, '').trim());
-        const target = appState.contracts.find(c => c.category === cols[0] || c.assetCode === cols[1]);
-        if (target && cols.length >= 9) {
-          target.assetCode = cols[1];
-          target.acquisitionYear = cols[2];
-          target.vendor = cols[3];
-          target.contractNo = cols[4];
-          target.startDate = cols[5];
-          target.endDate = cols[6];
-          target.nextServiceDate = cols[7];
-          target.status = cols[8];
+        const target = appState.contracts.find(c => c.category === cols[0]);
+        if (target && cols.length >= 6) {
+          target.acquisitionYear = cols[1];
+          target.vendor = cols[2];
+          target.startDate = cols[3];
+          target.endDate = cols[4];
+          target.nextServiceDate = cols[5];
         }
       });
       saveState();
