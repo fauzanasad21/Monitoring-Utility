@@ -40,7 +40,8 @@
           "proposalCost": 0,
           "progressStage": "On Progress Proposal",
           "progressNote": "",
-          "acquisitionYear": "2018"
+          "acquisitionYear": "2018",
+          "hasProposal": true
         },
         {
           "name": "Boiler Unit #2",
@@ -72,7 +73,8 @@
           "proposalCost": 0,
           "progressStage": "Waiting QUO",
           "progressNote": "",
-          "acquisitionYear": "2018"
+          "acquisitionYear": "2018",
+          "hasProposal": true
         }
       ]
     },
@@ -116,7 +118,8 @@
           "proposalCost": 0,
           "progressStage": "Waiting QUO",
           "progressNote": "",
-          "acquisitionYear": "2019"
+          "acquisitionYear": "2019",
+          "hasProposal": true
         }
       ]
     },
@@ -160,7 +163,8 @@
           "proposalCost": 0,
           "progressStage": "Done",
           "progressNote": "",
-          "acquisitionYear": "2021"
+          "acquisitionYear": "2021",
+          "hasProposal": false
         }
       ]
     },
@@ -204,7 +208,8 @@
           "proposalCost": 0,
           "progressStage": "",
           "progressNote": "",
-          "acquisitionYear": "2017"
+          "acquisitionYear": "2017",
+          "hasProposal": false
         }
       ]
     },
@@ -248,7 +253,8 @@
           "proposalCost": 0,
           "progressStage": "On Progress Proposal",
           "progressNote": "",
-          "acquisitionYear": "2016"
+          "acquisitionYear": "2016",
+          "hasProposal": true
         }
       ]
     },
@@ -292,7 +298,8 @@
           "proposalCost": 0,
           "progressStage": "",
           "progressNote": "",
-          "acquisitionYear": "2022"
+          "acquisitionYear": "2022",
+          "hasProposal": false
         }
       ]
     },
@@ -336,7 +343,8 @@
           "proposalCost": 0,
           "progressStage": "Waiting QUO",
           "progressNote": "",
-          "acquisitionYear": "2020"
+          "acquisitionYear": "2020",
+          "hasProposal": true
         }
       ]
     },
@@ -380,7 +388,8 @@
           "proposalCost": 0,
           "progressStage": "On Progress Proposal",
           "progressNote": "",
-          "acquisitionYear": "2023"
+          "acquisitionYear": "2023",
+          "hasProposal": true
         }
       ]
     },
@@ -424,7 +433,8 @@
           "proposalCost": 0,
           "progressStage": "",
           "progressNote": "",
-          "acquisitionYear": "2016"
+          "acquisitionYear": "2016",
+          "hasProposal": false
         }
       ]
     },
@@ -468,7 +478,8 @@
           "proposalCost": 0,
           "progressStage": "On Progress Proposal",
           "progressNote": "",
-          "acquisitionYear": "2019"
+          "acquisitionYear": "2019",
+          "hasProposal": true
         }
       ]
     }

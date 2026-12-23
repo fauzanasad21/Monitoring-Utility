@@ -53,6 +53,9 @@ function normalizeUnitFields(u) {
   if (typeof u.progressStage !== 'string') u.progressStage = '';
   if (typeof u.progressNote !== 'string') u.progressNote = '';
   if (u.acquisitionYear === undefined) u.acquisitionYear = '';
+  if (typeof u.hasProposal !== 'boolean') {
+    u.hasProposal = Boolean((u.proposalNo && String(u.proposalNo).trim()) || (u.proposalTitle && String(u.proposalTitle).trim()) || Number(u.proposalCost) > 0);
+  }
   return u;
 }
 
@@ -119,6 +122,7 @@ let activeApprovalCtx = null;
 
 let appState = null;
 let expandedIds = new Set(['boiler']); // Default open Boiler so user sees the 2 units right away
+let expandedUnitKeys = new Set(); // Dropdown per unit (collapsed by default agar rapi)
 let tickerIndex = 0;
 let charts = {};
 
@@ -564,6 +568,8 @@ function renderContractsTable(q = '') {
 
 function renderUnitCardHtml(contract, u, idx) {
   normalizeUnitFields(u);
+  const unitKey = `${contract.id}::${idx}`;
+  const isUnitOpen = expandedUnitKeys.has(unitKey);
   const unitBadge = getStatusUnitBadge(u.status);
   const stageBadge = getProgressStageBadge(u.progressStage);
   const unitAcqYear = u.acquisitionYear || contract.acquisitionYear || '-';
@@ -582,81 +588,12 @@ function renderUnitCardHtml(contract, u, idx) {
     </span>
   `).join('');
 
-  return `
-    <div class="unit-detail-card">
-      <div class="unit-card-top">
-        <div class="unit-title-group">
-          <h5>${escapeHtml(u.name)}</h5>
-          <span class="pill ${unitBadge.cls}">${unitBadge.text}</span>
-          ${stageBadge ? `<span class="pill ${stageBadge.cls}">${stageBadge.text}</span>` : ''}
-          <span style="font-size:0.71rem;color:var(--text-muted);">
-            Update terakhir: <strong>${formatIndoDate(u.lastUpdate)}</strong>
-          </span>
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-          <button type="button" class="btn-secondary" onclick="openUnitInfoModal('${contract.id}', ${idx})" title="Edit Nama, Kode Asset, Tahun Akuisisi, Kapasitas & Siklus">
-            <i data-lucide="settings-2" style="width:13px;height:13px;"></i> Edit Info
-          </button>
-          <button type="button" class="btn-secondary" onclick="openUnitReportModal('${contract.id}', ${idx})" title="Edit Service Report, Rekomendasi & Scope">
-            <i data-lucide="clipboard-check" style="width:13px;height:13px;"></i> Edit Report
-          </button>
-          <button type="button" class="btn-secondary" onclick="openUnitProposalModal('${contract.id}', ${idx})" title="Edit Nomor, Judul & Biaya Proposal">
-            <i data-lucide="file-text" style="width:13px;height:13px;"></i> Edit Proposal
-          </button>
-          <button type="button" class="btn-icon-sm" title="Hapus Unit" onclick="deleteUnit('${contract.id}', ${idx})">
-            <i data-lucide="trash-2"></i>
-          </button>
-        </div>
-      </div>
+  const proposalSummaryPill = u.hasProposal
+    ? `<span class="pill ${appSummary.cls}" style="font-size:0.64rem;">Proposal: ${appSummary.label}</span>`
+    : `<span class="pill pill-muted" style="font-size:0.64rem;">Tanpa Proposal</span>`;
 
-      <div class="unit-meta-grid">
-        <div class="meta-box">
-          <span class="meta-label">Kode Asset</span>
-          <div class="meta-value"><code style="font-size:0.75rem;color:var(--cyan);font-weight:700;">${escapeHtml(u.assetCode || '-')}</code></div>
-        </div>
-        <div class="meta-box">
-          <span class="meta-label">Tahun Akuisisi</span>
-          <div class="meta-value"><strong>${escapeHtml(unitAcqYear)}</strong></div>
-        </div>
-        <div class="meta-box">
-          <span class="meta-label">Kapasitas</span>
-          <div class="meta-value"><strong>${escapeHtml(u.capacity || '-')}</strong></div>
-        </div>
-        <div class="meta-box">
-          <span class="meta-label">Terakhir Kontrak Service</span>
-          <div class="meta-value">${formatIndoDate(u.lastServiceDate)}</div>
-        </div>
-        <div class="meta-box">
-          <span class="meta-label">Siklus Kontrak Service</span>
-          <div class="meta-value"><strong>Per ${u.serviceCycleMonths || 6} bulan</strong></div>
-        </div>
-        <div class="meta-box">
-          <span class="meta-label">Kedatangan Berikutnya (Otomatis)</span>
-          <div class="meta-value" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <strong>${formatIndoDate(unitNextDate)}</strong>
-            ${unitNextDate ? `<span class="pill ${unitNextBadge.cls}" style="font-size:0.62rem;">${unitNextBadge.text}</span>` : ''}
-          </div>
-        </div>
-        <div class="meta-box">
-          <span class="meta-label">Service Report</span>
-          <div class="meta-value">${escapeHtml(u.serviceReport || '-')}</div>
-        </div>
-        <div class="meta-box">
-          <span class="meta-label">Rekomendasi Action</span>
-          <div class="meta-value">${escapeHtml(u.recommendation || '-')}</div>
-        </div>
-        <div class="meta-box" style="grid-column: 1 / -1;">
-          <span class="meta-label">Scope Pekerjaan</span>
-          <div class="meta-value">${escapeHtml(u.scope || '-')}</div>
-        </div>
-        ${u.progressNote ? `
-        <div class="meta-box progress-note-box" style="grid-column: 1 / -1;">
-          <span class="meta-label"><i data-lucide="sticky-note" style="width:12px;height:12px;vertical-align:middle;margin-right:4px;"></i>Catatan Manual / Keterangan PO${stageBadge ? ` (${stageBadge.text})` : ''}</span>
-          <div class="meta-value">${escapeHtml(u.progressNote).replace(/\n/g, '<br>')}</div>
-        </div>` : ''}
-      </div>
-
-      <div class="proposal-panel">
+  const proposalSectionHtml = u.hasProposal
+    ? `
         <div class="proposal-compact-row">
           <div class="proposal-head-info">
             <strong>Proposal: ${escapeHtml(u.proposalNo || 'Belum ada nomor')}</strong>
@@ -671,27 +608,141 @@ function renderUnitCardHtml(contract, u, idx) {
             </button>
           </div>
         </div>
-
-        <div class="pdf-bar">
-          <div class="pdf-list">
-            <span style="font-size:0.71rem;color:var(--text-muted);font-weight:700;">Lampiran PDF:</span>
-            ${pdfChipsHtml || '<span style="font-size:0.71rem;color:var(--text-muted);">Belum ada file PDF</span>'}
+      `
+    : `
+        <div class="proposal-empty-row">
+          <div style="display:flex;align-items:center;gap:8px;color:var(--text-muted);font-size:0.75rem;">
+            <i data-lucide="file-x" style="width:15px;height:15px;opacity:0.75;"></i>
+            <span>Tidak ada proposal aktif untuk unit ini.</span>
           </div>
-          <label class="btn-secondary" style="cursor:pointer;">
-            <i data-lucide="paperclip" style="width:13px;height:13px;"></i>
-            <span>Upload PDF</span>
-            <input
-              type="file"
-              accept="application/pdf"
-              hidden
-              onchange="handlePdfUpload(event, '${contract.id}', ${idx})"
-            />
-          </label>
+          <button type="button" class="btn-secondary" onclick="openUnitProposalModal('${contract.id}', ${idx}, true)">
+            <i data-lucide="plus" style="width:13px;height:13px;"></i> Buat / Aktifkan Proposal
+          </button>
+        </div>
+      `;
+
+  return `
+    <div class="unit-detail-card ${isUnitOpen ? 'unit-open' : 'unit-collapsed'}">
+      <div class="unit-accordion-header" onclick="toggleUnitAccordion('${contract.id}', ${idx})" role="button" tabindex="0" aria-expanded="${isUnitOpen ? 'true' : 'false'}">
+        <div class="unit-acc-left">
+          <span class="unit-chevron">
+            <i data-lucide="chevron-right" style="width:16px;height:16px;"></i>
+          </span>
+          <div class="unit-title-group">
+            <h5>${escapeHtml(u.name)}</h5>
+            <span class="unit-code-chip">${escapeHtml(u.assetCode || '-')}</span>
+            <span class="pill ${unitBadge.cls}">${unitBadge.text}</span>
+            ${stageBadge ? `<span class="pill ${stageBadge.cls}">${stageBadge.text}</span>` : ''}
+            ${proposalSummaryPill}
+          </div>
+        </div>
+        <div class="unit-acc-right">
+          ${unitNextDate ? `<span class="unit-next-mini">Service: <strong>${formatIndoDate(unitNextDate)}</strong> <span class="pill ${unitNextBadge.cls}" style="font-size:0.60rem;">${unitNextBadge.text}</span></span>` : ''}
         </div>
       </div>
+
+      ${isUnitOpen ? `
+      <div class="unit-accordion-body">
+        <div class="unit-card-toolbar">
+          <span style="font-size:0.71rem;color:var(--text-muted);">
+            Update terakhir: <strong>${formatIndoDate(u.lastUpdate)}</strong>
+          </span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn-secondary" onclick="openUnitInfoModal('${contract.id}', ${idx})" title="Edit Nama, Kode Asset, Tahun Akuisisi, Kapasitas & Siklus">
+              <i data-lucide="settings-2" style="width:13px;height:13px;"></i> Edit Info
+            </button>
+            <button type="button" class="btn-secondary" onclick="openUnitReportModal('${contract.id}', ${idx})" title="Edit Service Report, Rekomendasi & Scope">
+              <i data-lucide="clipboard-check" style="width:13px;height:13px;"></i> Edit Report
+            </button>
+            <button type="button" class="btn-secondary" onclick="openUnitProposalModal('${contract.id}', ${idx})" title="Atur Ada/Tidak Proposal, Nomor, Judul & Biaya">
+              <i data-lucide="file-text" style="width:13px;height:13px;"></i> Edit Proposal
+            </button>
+            <button type="button" class="btn-icon-sm" title="Hapus Unit" onclick="deleteUnit('${contract.id}', ${idx})">
+              <i data-lucide="trash-2"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="unit-meta-grid">
+          <div class="meta-box">
+            <span class="meta-label">Kode Asset</span>
+            <div class="meta-value"><code style="font-size:0.75rem;color:var(--cyan);font-weight:700;">${escapeHtml(u.assetCode || '-')}</code></div>
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Tahun Akuisisi</span>
+            <div class="meta-value"><strong>${escapeHtml(unitAcqYear)}</strong></div>
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Kapasitas</span>
+            <div class="meta-value"><strong>${escapeHtml(u.capacity || '-')}</strong></div>
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Terakhir Kontrak Service</span>
+            <div class="meta-value">${formatIndoDate(u.lastServiceDate)}</div>
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Siklus Kontrak Service</span>
+            <div class="meta-value"><strong>Per ${u.serviceCycleMonths || 6} bulan</strong></div>
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Kedatangan Berikutnya (Otomatis)</span>
+            <div class="meta-value" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong>${formatIndoDate(unitNextDate)}</strong>
+              ${unitNextDate ? `<span class="pill ${unitNextBadge.cls}" style="font-size:0.62rem;">${unitNextBadge.text}</span>` : ''}
+            </div>
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Service Report</span>
+            <div class="meta-value">${escapeHtml(u.serviceReport || '-')}</div>
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Rekomendasi Action</span>
+            <div class="meta-value">${escapeHtml(u.recommendation || '-')}</div>
+          </div>
+          <div class="meta-box" style="grid-column: 1 / -1;">
+            <span class="meta-label">Scope Pekerjaan</span>
+            <div class="meta-value">${escapeHtml(u.scope || '-')}</div>
+          </div>
+          ${u.progressNote ? `
+          <div class="meta-box progress-note-box" style="grid-column: 1 / -1;">
+            <span class="meta-label"><i data-lucide="sticky-note" style="width:12px;height:12px;vertical-align:middle;margin-right:4px;"></i>Catatan Manual / Keterangan PO${stageBadge ? ` (${stageBadge.text})` : ''}</span>
+            <div class="meta-value">${escapeHtml(u.progressNote).replace(/\n/g, '<br>')}</div>
+          </div>` : ''}
+        </div>
+
+        <div class="proposal-panel">
+          ${proposalSectionHtml}
+
+          <div class="pdf-bar">
+            <div class="pdf-list">
+              <span style="font-size:0.71rem;color:var(--text-muted);font-weight:700;">Lampiran PDF:</span>
+              ${pdfChipsHtml || '<span style="font-size:0.71rem;color:var(--text-muted);">Belum ada file PDF</span>'}
+            </div>
+            <label class="btn-secondary" style="cursor:pointer;">
+              <i data-lucide="paperclip" style="width:13px;height:13px;"></i>
+              <span>Upload PDF</span>
+              <input
+                type="file"
+                accept="application/pdf"
+                hidden
+                onchange="handlePdfUpload(event, '${contract.id}', ${idx})"
+              />
+            </label>
+          </div>
+        </div>
+      </div>
+      ` : ''}
     </div>
   `;
 }
+
+window.toggleUnitAccordion = function(contractId, unitIdx) {
+  const key = `${contractId}::${unitIdx}`;
+  if (expandedUnitKeys.has(key)) expandedUnitKeys.delete(key);
+  else expandedUnitKeys.add(key);
+  renderContractsTable(document.getElementById('globalSearch').value.trim().toLowerCase());
+  lucide.createIcons();
+};
 
 window.toggleContractRow = function(id) {
   if (expandedIds.has(id)) expandedIds.delete(id);
@@ -846,6 +897,9 @@ window.deleteUnit = function(contractId, unitIdx) {
   const c = appState.contracts.find(x => x.id === contractId);
   if (!c) return;
   c.units.splice(unitIdx, 1);
+  for (const k of Array.from(expandedUnitKeys)) {
+    if (k.startsWith(contractId + '::')) expandedUnitKeys.delete(k);
+  }
   saveState();
   renderAll(document.getElementById('globalSearch').value);
 };
@@ -960,6 +1014,7 @@ window.openUnitInfoModal = function(contractId, unitIdx) {
         lastUpdate: todayIso,
         lastServiceDate: fd.get('lastServiceDate'),
         serviceCycleMonths: Number(fd.get('serviceCycleMonths')) || 6,
+        hasProposal: false,
         proposalNo: '',
         proposalTitle: '',
         proposalCost: 0,
@@ -1044,35 +1099,56 @@ window.openUnitReportModal = function(contractId, unitIdx) {
 };
 
 // 3. Edit Proposal
-window.openUnitProposalModal = function(contractId, unitIdx) {
+window.openUnitProposalModal = function(contractId, unitIdx, forceEnable = false) {
   const c = appState.contracts.find(x => x.id === contractId);
   if (!c || !c.units[unitIdx]) return;
   const u = normalizeUnitFields(c.units[unitIdx]);
+  const initialHasProposal = forceEnable ? true : Boolean(u.hasProposal);
   document.getElementById('modalTitle').textContent = `Edit Proposal — ${u.name}`;
   const form = document.getElementById('modalForm');
   const todayIso = new Date().toISOString().slice(0, 10);
   form.innerHTML = `
-    <div class="form-grid-2">
-      <label>Nomor Proposal<input name="proposalNo" value="${escapeHtml(u.proposalNo || '')}" placeholder="Contoh: PROP/ICBP-FID/UTL/2026/041" /></label>
-      <label>Biaya Proposal (Rp)<input type="number" name="proposalCost" min="0" value="${u.proposalCost || ''}" placeholder="Contoh: 100106000" /></label>
-      <label style="grid-column: 1 / -1;">Judul Proposal<input name="proposalTitle" value="${escapeHtml(u.proposalTitle || '')}" placeholder="Contoh: Penggantian Refractory & Burner Boiler #1" /></label>
+    <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--border-subtle);background:rgba(14,165,233,0.06);cursor:pointer;margin-bottom:12px;">
+      <input type="checkbox" name="hasProposal" id="chkHasProposal" ${initialHasProposal ? 'checked' : ''} style="width:16px;height:16px;accent-color:var(--cyan);cursor:pointer;" />
+      <div>
+        <strong style="display:block;font-size:0.82rem;">Unit ini memiliki Proposal?</strong>
+        <span style="font-size:0.71rem;color:var(--text-muted);">Centang jika ada masalah/perbaikan yang memerlukan proposal &amp; tracking approval.</span>
+      </div>
+    </label>
+    <div id="proposalFieldsGroup" style="${initialHasProposal ? '' : 'display:none;'}">
+      <div class="form-grid-2">
+        <label>Nomor Proposal<input name="proposalNo" value="${escapeHtml(u.proposalNo || '')}" placeholder="Contoh: PROP/ICBP-FID/UTL/2026/041" /></label>
+        <label>Biaya Proposal (Rp)<input type="number" name="proposalCost" min="0" value="${u.proposalCost || ''}" placeholder="Contoh: 100106000" /></label>
+        <label style="grid-column: 1 / -1;">Judul Proposal<input name="proposalTitle" value="${escapeHtml(u.proposalTitle || '')}" placeholder="Contoh: Penggantian Refractory & Burner Boiler #1" /></label>
+      </div>
+      <p style="font-size:0.72rem;color:var(--text-muted);margin-top:4px;">
+        Untuk mengubah status persetujuan (11 level approval), gunakan tombol <strong>See Approval</strong> di panel unit.
+      </p>
     </div>
-    <p style="font-size:0.72rem;color:var(--text-muted);margin-top:4px;">
-      Untuk mengubah status persetujuan (11 level approval), gunakan tombol <strong>See Approval</strong> di panel unit.
-    </p>
     <div class="modal-actions">
       <button type="button" class="btn-secondary" onclick="closeModal()">Batal</button>
       <button type="submit" class="btn-primary">Simpan Proposal</button>
     </div>
   `;
+  const chk = document.getElementById('chkHasProposal');
+  const grp = document.getElementById('proposalFieldsGroup');
+  if (chk && grp) {
+    chk.addEventListener('change', () => {
+      grp.style.display = chk.checked ? '' : 'none';
+    });
+  }
   form.onsubmit = ev => {
     ev.preventDefault();
     const fd = new FormData(form);
-    u.proposalNo = fd.get('proposalNo').trim();
-    u.proposalTitle = fd.get('proposalTitle').trim();
-    u.proposalCost = Number(fd.get('proposalCost')) || 0;
+    const hasProp = Boolean(document.getElementById('chkHasProposal')?.checked);
+    u.hasProposal = hasProp;
+    if (hasProp) {
+      u.proposalNo = (fd.get('proposalNo') || '').trim();
+      u.proposalTitle = (fd.get('proposalTitle') || '').trim();
+      u.proposalCost = Number(fd.get('proposalCost')) || 0;
+    }
     u.lastUpdate = todayIso;
-    logActivity('Proposal diperbarui', `${u.name} (${u.proposalNo || 'Tanpa nomor'})`);
+    logActivity('Proposal diperbarui', `${u.name} (${hasProp ? (u.proposalNo || 'Ada proposal') : 'Tanpa proposal'})`);
     saveState();
     closeModal();
     renderAll(document.getElementById('globalSearch').value);
@@ -1559,8 +1635,8 @@ function handleExcelProposalImport(event) {
           u.approvals[doneIdx] = false;
         }
 
-        if (String(propNo).trim()) u.proposalNo = String(propNo).trim();
-        if (String(judul).trim()) u.proposalTitle = String(judul).trim();
+        if (String(propNo).trim()) { u.proposalNo = String(propNo).trim(); u.hasProposal = true; }
+        if (String(judul).trim()) { u.proposalTitle = String(judul).trim(); u.hasProposal = true; }
         if (biayaRaw !== '' && !isNaN(cleanCost) && cleanCost > 0) u.proposalCost = cleanCost;
         u.lastUpdate = todayIso;
 
