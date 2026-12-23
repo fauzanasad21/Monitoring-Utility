@@ -602,6 +602,9 @@ function renderUnitCardHtml(contract, u, idx) {
           </div>
           <div class="proposal-compact-actions">
             <span class="pill ${appSummary.cls}">${appSummary.label}</span>
+            <button type="button" class="btn-secondary" onclick="openUnitProposalModal('${contract.id}', ${idx})" title="Atur Ada/Tidak Proposal, Nomor, Judul & Biaya">
+              <i data-lucide="file-text" style="width:13px;height:13px;"></i> Edit Proposal
+            </button>
             <button type="button" class="btn-see-approval" onclick="openApprovalModal('${contract.id}', ${idx})">
               <i data-lucide="shield-check" style="width:14px;height:14px;"></i>
               <span>See Approval</span>
@@ -653,9 +656,6 @@ function renderUnitCardHtml(contract, u, idx) {
             </button>
             <button type="button" class="btn-secondary" onclick="openUnitReportModal('${contract.id}', ${idx})" title="Edit Service Report, Rekomendasi & Scope">
               <i data-lucide="clipboard-check" style="width:13px;height:13px;"></i> Edit Report
-            </button>
-            <button type="button" class="btn-secondary" onclick="openUnitProposalModal('${contract.id}', ${idx})" title="Atur Ada/Tidak Proposal, Nomor, Judul & Biaya">
-              <i data-lucide="file-text" style="width:13px;height:13px;"></i> Edit Proposal
             </button>
             <button type="button" class="btn-icon-sm" title="Hapus Unit" onclick="deleteUnit('${contract.id}', ${idx})">
               <i data-lucide="trash-2"></i>
