@@ -1,20 +1,55 @@
-const STORAGE_KEY = 'monitor_teknik_icbp_v5';
+const STORAGE_KEY = 'monitor_teknik_icbp_v6';
 const THEME_KEY = 'monitor_teknik_icbp_theme';
 const AUTH_KEY = 'monitor_teknik_icbp_auth';
 const PDF_DB_NAME = 'icbp_pdf_attachments_db';
 const PDF_STORE = 'pdfs';
 
-// Urutan Approval Tetap (8 Level)
+// Urutan Approval Tetap (11 Level)
 const APPROVAL_CHAIN = [
-  { key: 'muriawan', name: 'Muriawan', role: 'Manager Teknik' },
-  { key: 'angelinda', name: 'Angelinda', role: 'Manager Accounting' },
-  { key: 'heru', name: 'Heru', role: 'Manager Factory' },
-  { key: 'prio', name: 'Prio', role: 'Manager Teknik Head Office' },
-  { key: 'marini', name: 'Marini', role: 'Manager Manufacturing Head Office' },
-  { key: 'gunawan', name: 'Gunawan', role: 'Manager Accounting Head Office' },
-  { key: 'suzi', name: 'Suzi Indriani', role: 'Wakadiv' },
-  { key: 'sulianto', name: 'Sulianto', role: 'Kadiv' }
+  { key: 'muriawan', name: 'Muriawan', role: 'Manager Teknik', aliases: ['muriawan', 'manager teknik', 'mgr teknik'] },
+  { key: 'angelinda', name: 'Angelinda', role: 'Manager Accounting', aliases: ['angelinda', 'manager accounting', 'mgr accounting'] },
+  { key: 'heru', name: 'Heru', role: 'Manager Factory', aliases: ['heru', 'manager factory', 'factory manager', 'mgr factory'] },
+  { key: 'prio', name: 'Prio', role: 'Manager Teknik Head Office', aliases: ['prio', 'manager teknik head office', 'manager teknik ho', 'mgr teknik ho'] },
+  { key: 'marini', name: 'Marini', role: 'Manager Manufacturing Head Office', aliases: ['marini', 'manager manufacturing head office', 'manager manufacturing ho', 'mgr manufacturing ho'] },
+  { key: 'gunawan', name: 'Gunawan', role: 'Manager Accounting Head Office', aliases: ['gunawan', 'manager accounting head office', 'manager accounting ho', 'mgr accounting ho'] },
+  { key: 'suzi', name: 'Suzi Indriani', role: 'Wakadiv', aliases: ['suzi', 'suzi indriani', 'wakadiv'] },
+  { key: 'sulianto', name: 'Sulianto', role: 'Kadiv', aliases: ['sulianto', 'sulianto pratama', 'kadiv'] },
+  { key: 'bakrie', name: 'Bakrie', role: 'SPV Accounting Head Office', aliases: ['bakrie', 'spv accounting head office', 'spv accounting ho', 'spv accounting'] },
+  { key: 'bod', name: 'Board of Director', role: 'BOD', aliases: ['board of director', 'board of directors', 'bod', 'direksi'] },
+  { key: 'done', name: 'Done', role: 'Selesai / Final', aliases: ['done', 'selesai', 'approved', 'finish', 'completed'] }
 ];
+
+function normalizeApprovals(arr) {
+  const base = Array.isArray(arr) ? arr.slice(0, APPROVAL_CHAIN.length) : [];
+  while (base.length < APPROVAL_CHAIN.length) base.push(false);
+  return base.map(Boolean);
+}
+
+function formatRupiah(val) {
+  const num = Number(val);
+  if (!num || isNaN(num)) return '-';
+  return 'Rp ' + num.toLocaleString('id-ID');
+}
+
+function getApprovalSummary(approvals) {
+  const norm = normalizeApprovals(approvals);
+  const doneIdx = APPROVAL_CHAIN.length - 1;
+  const approvedCount = norm.filter(Boolean).length;
+  if (norm[doneIdx]) {
+    return { label: 'Done', cls: 'pill-emerald', count: approvedCount, isDone: true };
+  }
+  if (approvedCount === 0) {
+    return { label: 'Belum dimulai (0/' + APPROVAL_CHAIN.length + ')', cls: 'pill-blue', count: 0, isDone: false };
+  }
+  let lastIdx = -1;
+  for (let i = 0; i < doneIdx; i++) {
+    if (norm[i]) lastIdx = i;
+  }
+  const lastStep = lastIdx >= 0 ? APPROVAL_CHAIN[lastIdx].name : 'Draft';
+  return { label: `${lastStep} (${approvedCount}/${APPROVAL_CHAIN.length})`, cls: 'pill-purple', count: approvedCount, isDone: false };
+}
+
+let activeApprovalCtx = null;
 
 let appState = null;
 let expandedIds = new Set(['boiler']); // Default open Boiler so user sees the 2 units right away
@@ -22,7 +57,7 @@ let tickerIndex = 0;
 let charts = {};
 
 const TICKER_ITEMS = [
-  { text: 'Klik baris Boiler & Steam System untuk melihat dropdown 2 unit boiler, alur approval 8 level & lampiran PDF', badge: 'Info', cls: 'pill-blue' },
+  { text: 'Klik baris Boiler & Steam System untuk melihat dropdown 2 unit boiler, tombol See Approval (11 level) & lampiran PDF', badge: 'Info', cls: 'pill-blue' },
   { text: 'Periksa kolom Kedatangan Selanjutnya untuk jadwal H-7 (1 minggu) atau yang sudah terlewat', badge: 'Peringatan', cls: 'pill-amber' },
   { text: 'Overhaul Refractory Chamber Boiler & Steam Trap Line 1–5 berjalan sesuai jadwal', badge: 'Aktif', cls: 'pill-emerald' }
 ];
@@ -432,9 +467,8 @@ function renderUnitCardHtml(contract, u, idx) {
     u.status === 'Sedang Jalan Proposal' ? 'pill-purple' :
     u.status === 'Menunggu Penawaran' ? 'pill-amber' : 'pill-pink';
 
-  const approvals = u.approvals || APPROVAL_CHAIN.map(() => false);
-  const firstPendingIdx = approvals.findIndex(v => !v);
-  const approvedCount = approvals.filter(Boolean).length;
+  const approvals = normalizeApprovals(u.approvals);
+  const appSummary = getApprovalSummary(approvals);
 
   const pdfs = u.attachments || [];
   const pdfChipsHtml = pdfs.map((p, pIdx) => `
@@ -497,36 +531,19 @@ function renderUnitCardHtml(contract, u, idx) {
       </div>
 
       <div class="proposal-panel">
-        <div class="proposal-head">
+        <div class="proposal-compact-row">
           <div class="proposal-head-info">
             <strong>Proposal: ${u.proposalNo || 'Belum ada nomor'}</strong>
             <span>— ${u.proposalTitle || 'Belum ada judul proposal'}</span>
+            ${u.proposalCost ? `<span style="color:var(--cyan);font-weight:700;margin-left:6px;">(${formatRupiah(u.proposalCost)})</span>` : ''}
           </div>
-          <span class="pill ${approvedCount === APPROVAL_CHAIN.length ? 'pill-emerald' : 'pill-blue'}">
-            Approval: ${approvedCount}/${APPROVAL_CHAIN.length}
-          </span>
-        </div>
-
-        <div class="approval-stepper">
-          ${APPROVAL_CHAIN.map((step, sIdx) => {
-            const isApproved = Boolean(approvals[sIdx]);
-            const isCurrent = !isApproved && sIdx === firstPendingIdx;
-            return `
-              <button
-                type="button"
-                class="step-node ${isApproved ? 'approved' : (isCurrent ? 'current' : '')}"
-                onclick="toggleApproval('${contract.id}', ${idx}, ${sIdx})"
-                title="Klik untuk ubah status approval ${step.name}"
-              >
-                <div class="step-top">
-                  <span>#${sIdx + 1}</span>
-                  <span>${isApproved ? '✓ OK' : (isCurrent ? 'Menunggu' : 'Pending')}</span>
-                </div>
-                <span class="step-name">${step.name}</span>
-                <span class="step-role">${step.role}</span>
-              </button>
-            `;
-          }).join('')}
+          <div class="proposal-compact-actions">
+            <span class="pill ${appSummary.cls}">${appSummary.label}</span>
+            <button type="button" class="btn-see-approval" onclick="openApprovalModal('${contract.id}', ${idx})">
+              <i data-lucide="shield-check" style="width:14px;height:14px;"></i>
+              <span>See Approval</span>
+            </button>
+          </div>
         </div>
 
         <div class="pdf-bar">
@@ -557,17 +574,92 @@ window.toggleContractRow = function(id) {
   lucide.createIcons();
 };
 
+window.openApprovalModal = function(contractId, unitIdx) {
+  activeApprovalCtx = { contractId, unitIdx };
+  renderApprovalModalContent();
+  document.getElementById('approvalModalBackdrop').classList.add('open');
+  lucide.createIcons();
+};
+
+window.closeApprovalModal = function() {
+  document.getElementById('approvalModalBackdrop').classList.remove('open');
+  activeApprovalCtx = null;
+};
+
+function renderApprovalModalContent() {
+  if (!activeApprovalCtx) return;
+  const { contractId, unitIdx } = activeApprovalCtx;
+  const c = appState.contracts.find(x => x.id === contractId);
+  if (!c || !c.units[unitIdx]) return;
+  const u = c.units[unitIdx];
+  const approvals = normalizeApprovals(u.approvals);
+  u.approvals = approvals;
+  const doneIdx = APPROVAL_CHAIN.length - 1;
+  const firstPendingIdx = approvals.findIndex(v => !v);
+  const summary = getApprovalSummary(approvals);
+
+  document.getElementById('approvalModalTitle').textContent = `Progress Approval — ${u.name}`;
+  document.getElementById('approvalModalSub').textContent = `${c.category} • Kode Asset: ${u.assetCode || '-'}`;
+
+  document.getElementById('approvalModalBody').innerHTML = `
+    <div class="approval-modal-meta">
+      <div><strong>No. Proposal:</strong> ${u.proposalNo || '-'}</div>
+      <div><strong>Judul:</strong> ${u.proposalTitle || '-'}</div>
+      <div><strong>Biaya:</strong> ${formatRupiah(u.proposalCost)}</div>
+      <div><span class="pill ${summary.cls}">${summary.label}</span></div>
+    </div>
+
+    <p style="font-size:0.74rem;color:var(--text-muted);margin-top:8px;">
+      Klik salah satu tahap di bawah untuk mengubah status approval secara manual. Jika proposal hanya sampai <strong>Sulianto</strong>, <strong>Bakrie</strong>, atau <strong>Board of Director</strong>, Anda dapat langsung menekan tahap <strong>Done</strong> di akhir.
+    </p>
+
+    <div class="approval-modal-grid">
+      ${APPROVAL_CHAIN.map((step, sIdx) => {
+        const isApproved = Boolean(approvals[sIdx]);
+        const isCurrent = !isApproved && !approvals[doneIdx] && sIdx === firstPendingIdx;
+        const isDoneStep = sIdx === doneIdx;
+        return `
+          <button
+            type="button"
+            class="step-node ${isDoneStep ? 'done-step' : ''} ${isApproved ? 'approved' : (isCurrent ? 'current' : '')}"
+            onclick="toggleApproval('${contractId}', ${unitIdx}, ${sIdx})"
+            title="Klik untuk ubah status ${step.name}"
+          >
+            <div class="step-top">
+              <span>#${sIdx + 1}</span>
+              <span>${isApproved ? '✓ OK' : (isCurrent ? 'Menunggu' : 'Pending')}</span>
+            </div>
+            <span class="step-name">${step.name}</span>
+            <span class="step-role">${step.role}</span>
+          </button>
+        `;
+      }).join('')}
+    </div>
+
+    <div class="modal-actions" style="margin-top:16px;justify-content:space-between;">
+      <button type="button" class="btn-secondary" onclick="toggleApproval('${contractId}', ${unitIdx}, ${doneIdx})">
+        ${approvals[doneIdx] ? 'Batalkan Status Done' : '✓ Tandai Done (Selesai)'}
+      </button>
+      <button type="button" class="btn-primary" onclick="closeApprovalModal()">Tutup</button>
+    </div>
+  `;
+}
+
 window.toggleApproval = function(contractId, unitIdx, stepIdx) {
   const c = appState.contracts.find(x => x.id === contractId);
   if (!c || !c.units[unitIdx]) return;
   const u = c.units[unitIdx];
-  if (!u.approvals) u.approvals = APPROVAL_CHAIN.map(() => false);
+  u.approvals = normalizeApprovals(u.approvals);
   u.approvals[stepIdx] = !u.approvals[stepIdx];
   u.lastUpdate = new Date().toISOString().slice(0, 10);
   const step = APPROVAL_CHAIN[stepIdx];
   logActivity(`Approval ${u.name}`, `${step.name} (${step.role}) → ${u.approvals[stepIdx] ? 'Approved' : 'Dibatalkan'}`);
   saveState();
   renderAll(document.getElementById('globalSearch').value);
+  if (activeApprovalCtx && activeApprovalCtx.contractId === contractId && activeApprovalCtx.unitIdx === unitIdx) {
+    renderApprovalModalContent();
+    lucide.createIcons();
+  }
 };
 
 window.handlePdfUpload = async function(event, contractId, unitIdx) {
@@ -712,7 +804,8 @@ window.openUnitModal = function(contractId, unitIdx) {
       <label>Tanggal Terakhir Update<input type="date" name="lastUpdate" required value="${existing ? existing.lastUpdate : new Date().toISOString().slice(0, 10)}" /></label>
       <label>Terakhir Kontrak Service<input type="date" name="lastServiceDate" required value="${existing ? existing.lastServiceDate : '2026-06-25'}" /></label>
       <label>Siklus Kontrak Service (Bulan)<input type="number" name="serviceCycleMonths" min="1" required value="${existing ? existing.serviceCycleMonths : 6}" /></label>
-      <label>Nomor Proposal<input name="proposalNo" value="${existing ? (existing.proposalNo || '') : ''}" placeholder="Contoh: PROP/ICBP-UTL/2026/014" /></label>
+      <label>Nomor Proposal<input name="proposalNo" value="${existing ? (existing.proposalNo || '') : ''}" placeholder="Contoh: 306 atau PROP/ICBP-UTL/2026/014" /></label>
+      <label>Biaya Proposal (Rp)<input type="number" name="proposalCost" min="0" value="${existing ? (existing.proposalCost || '') : ''}" placeholder="Contoh: 100106000" /></label>
     </div>
     <label>Judul Proposal<input name="proposalTitle" value="${existing ? (existing.proposalTitle || '') : ''}" placeholder="Contoh: Penggantian Refractory & Burner Boiler #1" /></label>
     <label>Service Report<textarea name="serviceReport" placeholder="Ringkasan hasil service report terakhir">${existing ? (existing.serviceReport || '') : ''}</textarea></label>
@@ -736,6 +829,7 @@ window.openUnitModal = function(contractId, unitIdx) {
       serviceCycleMonths: Number(fd.get('serviceCycleMonths')) || 6,
       proposalNo: fd.get('proposalNo'),
       proposalTitle: fd.get('proposalTitle'),
+      proposalCost: Number(fd.get('proposalCost')) || 0,
       serviceReport: fd.get('serviceReport'),
       recommendation: fd.get('recommendation'),
       scope: fd.get('scope'),
@@ -1026,12 +1120,233 @@ function bindControls() {
   document.getElementById('qaAddContract').addEventListener('click', () => openContractModal(null));
   document.getElementById('btnOpenModalContract').addEventListener('click', () => openContractModal(null));
   document.getElementById('modalClose').addEventListener('click', closeModal);
+  const appCloseBtn = document.getElementById('approvalModalClose');
+  if (appCloseBtn) appCloseBtn.addEventListener('click', closeApprovalModal);
+  const impCloseBtn = document.getElementById('importReportClose');
+  if (impCloseBtn) impCloseBtn.addEventListener('click', closeImportReportModal);
+  const impExcel1 = document.getElementById('inputImportExcel');
+  if (impExcel1) impExcel1.addEventListener('change', handleExcelProposalImport);
+  const impExcel2 = document.getElementById('inputImportExcelHeader');
+  if (impExcel2) impExcel2.addEventListener('change', handleExcelProposalImport);
   document.getElementById('pdfModalClose').addEventListener('click', () => {
     document.getElementById('pdfModalBackdrop').classList.remove('open');
     const frame = document.getElementById('pdfPreviewFrame');
     if (frame.src && frame.src.startsWith('blob:')) URL.revokeObjectURL(frame.src);
     frame.src = '';
   });
+}
+
+
+/* ==================== EXCEL IMPORT: PROGRESS PROPOSAL ==================== */
+function matchApprovalStage(rawValue) {
+  const s = String(rawValue || '').trim().toLowerCase();
+  if (!s) return { idx: -1, error: 'Kolom Approval kosong' };
+  for (let i = 0; i < APPROVAL_CHAIN.length; i++) {
+    const step = APPROVAL_CHAIN[i];
+    if (s === step.name.toLowerCase() || s === step.role.toLowerCase() || (step.aliases || []).includes(s)) {
+      return { idx: i, step };
+    }
+  }
+  const partialMatches = [];
+  APPROVAL_CHAIN.forEach((step, i) => {
+    if (step.name.toLowerCase().includes(s) || step.role.toLowerCase().includes(s) || s.includes(step.name.toLowerCase()) || s.includes(step.role.toLowerCase())) {
+      partialMatches.push({ idx: i, step });
+    }
+  });
+  if (partialMatches.length === 1) return partialMatches[0];
+  if (partialMatches.length > 1) {
+    return { idx: -1, error: `Nilai Approval "${rawValue}" ambigu (cocok dengan lebih dari 1 tahap)` };
+  }
+  return { idx: -1, error: `Nilai Approval "${rawValue}" tidak dikenali dalam urutan 11 tahap approval` };
+}
+
+function findMatchingUnitForProposal(propNoRaw, titleRaw) {
+  const pNo = String(propNoRaw || '').trim().toLowerCase();
+  const pTitle = String(titleRaw || '').trim().toLowerCase();
+
+  const exactNoMatches = [];
+  const suffixNoMatches = [];
+  const titleMatches = [];
+
+  appState.contracts.forEach(c => {
+    (c.units || []).forEach((u, uIdx) => {
+      const uNo = String(u.proposalNo || '').trim().toLowerCase();
+      const uTitle = String(u.proposalTitle || '').trim().toLowerCase();
+
+      if (pNo && uNo) {
+        if (uNo === pNo) exactNoMatches.push({ c, u, uIdx });
+        else if (uNo.endsWith('/' + pNo) || uNo.endsWith('-' + pNo) || uNo.includes(pNo)) {
+          suffixNoMatches.push({ c, u, uIdx });
+        }
+      }
+      if (pTitle && uTitle && (uTitle === pTitle || uTitle.includes(pTitle) || pTitle.includes(uTitle))) {
+        titleMatches.push({ c, u, uIdx });
+      }
+    });
+  });
+
+  if (exactNoMatches.length === 1) return { match: exactNoMatches[0] };
+  if (exactNoMatches.length > 1) return { error: `Ditemukan ${exactNoMatches.length} unit dengan Nomor Proposal "${propNoRaw}" yang sama (ambigu)` };
+  if (suffixNoMatches.length === 1) return { match: suffixNoMatches[0] };
+  if (suffixNoMatches.length > 1) return { error: `Nomor Proposal "${propNoRaw}" cocok dengan ${suffixNoMatches.length} unit berbeda (ambigu)` };
+  if (titleMatches.length === 1) return { match: titleMatches[0] };
+  if (titleMatches.length > 1) return { error: `Judul "${titleRaw}" cocok dengan ${titleMatches.length} unit berbeda (ambigu)` };
+
+  return { error: `Tidak ditemukan unit yang cocok di web untuk No. Proposal "${propNoRaw || '-'}" / Judul "${titleRaw || '-'}"` };
+}
+
+function showImportReportModal(title, successItems, errorItems) {
+  document.getElementById('importReportTitle').textContent = title;
+  let html = '';
+  if (successItems.length > 0) {
+    html += `
+      <div class="import-section ok">
+        <h4>✓ Berhasil Diupdate (${successItems.length} baris)</h4>
+        <ul class="import-list">
+          ${successItems.map(item => `<li>${item}</li>`).join('')}
+        </ul>
+      </div>
+    `;
+  }
+  if (errorItems.length > 0) {
+    html += `
+      <div class="import-section err">
+        <h4>⚠ Perlu Dicek / Dilewati (${errorItems.length} baris — data web tetap aman)</h4>
+        <ul class="import-list">
+          ${errorItems.map(item => `<li>${item}</li>`).join('')}
+        </ul>
+      </div>
+    `;
+  }
+  if (successItems.length === 0 && errorItems.length === 0) {
+    html += `<div class="import-section warn"><h4>Tidak ada data untuk diproses.</h4></div>`;
+  }
+  html += `<div class="modal-actions" style="margin-top:14px;"><button type="button" class="btn-primary" onclick="closeImportReportModal()">Mengerti</button></div>`;
+  document.getElementById('importReportBody').innerHTML = html;
+  document.getElementById('importReportModalBackdrop').classList.add('open');
+  lucide.createIcons();
+}
+
+window.closeImportReportModal = function() {
+  document.getElementById('importReportModalBackdrop').classList.remove('open');
+};
+
+function handleExcelProposalImport(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (typeof XLSX === 'undefined') {
+    alert('Library pembaca Excel (SheetJS) belum termuat. Pastikan terhubung ke internet lalu refresh halaman.');
+    event.target.value = '';
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = new Uint8Array(ev.target.result);
+      const wb = XLSX.read(data, { type: 'array' });
+      const sheetName = wb.SheetNames[0];
+      const sheet = wb.Sheets[sheetName];
+      const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+
+      if (!rows || rows.length === 0) {
+        showImportReportModal('File Excel Kosong', [], [`Sheet "${sheetName}" tidak memiliki baris data.`]);
+        return;
+      }
+
+      const firstKeys = Object.keys(rows[0]).map(k => k.trim().toLowerCase());
+      const requiredCols = ['nomor proposal', 'judul', 'biaya', 'approval'];
+      const missingCols = requiredCols.filter(rc => !firstKeys.includes(rc));
+      if (missingCols.length > 0) {
+        showImportReportModal(
+          'Format Kolom Excel Tidak Sesuai',
+          [],
+          [
+            `Kolom wajib tidak ditemukan: <strong>${missingCols.join(', ')}</strong>.`,
+            `Kolom yang terdeteksi di sheet "${sheetName}": ${Object.keys(rows[0]).join(', ')}.`,
+            `Pastikan header Excel menggunakan: Nomor Proposal, Judul, Biaya, Approval.`
+          ]
+        );
+        return;
+      }
+
+      const getVal = (row, targetKey) => {
+        const key = Object.keys(row).find(k => k.trim().toLowerCase() === targetKey);
+        return key ? row[key] : '';
+      };
+
+      const successItems = [];
+      const errorItems = [];
+      const todayIso = new Date().toISOString().slice(0, 10);
+
+      rows.forEach((row, i) => {
+        const excelRowNum = i + 2;
+        const propNo = getVal(row, 'nomor proposal');
+        const judul = getVal(row, 'judul');
+        const biayaRaw = getVal(row, 'biaya');
+        const approvalRaw = getVal(row, 'approval');
+
+        if (!String(propNo).trim() && !String(judul).trim() && !String(approvalRaw).trim()) {
+          return;
+        }
+
+        const stageRes = matchApprovalStage(approvalRaw);
+        if (stageRes.error) {
+          errorItems.push(`<strong>Baris ${excelRowNum}</strong> (No. ${propNo || '-'}): ${stageRes.error}.`);
+          return;
+        }
+
+        const matchRes = findMatchingUnitForProposal(propNo, judul);
+        if (matchRes.error) {
+          errorItems.push(`<strong>Baris ${excelRowNum}</strong> (No. ${propNo || '-'}, "${judul || '-'}"): ${matchRes.error}.`);
+          return;
+        }
+
+        const { u } = matchRes.match;
+        const cleanCost = Number(String(biayaRaw).replace(/[^0-9.-]/g, ''));
+        if (biayaRaw !== '' && isNaN(cleanCost)) {
+          errorItems.push(`<strong>Baris ${excelRowNum}</strong> (${u.name}): Format Biaya "${biayaRaw}" tidak valid — baris dilewati agar data tidak rusak.`);
+          return;
+        }
+
+        u.approvals = normalizeApprovals(u.approvals);
+        const doneIdx = APPROVAL_CHAIN.length - 1;
+        if (stageRes.idx === doneIdx) {
+          u.approvals[doneIdx] = true;
+        } else {
+          for (let s = 0; s < doneIdx; s++) {
+            u.approvals[s] = s <= stageRes.idx;
+          }
+          u.approvals[doneIdx] = false;
+        }
+
+        if (String(propNo).trim()) u.proposalNo = String(propNo).trim();
+        if (String(judul).trim()) u.proposalTitle = String(judul).trim();
+        if (biayaRaw !== '' && !isNaN(cleanCost) && cleanCost > 0) u.proposalCost = cleanCost;
+        u.lastUpdate = todayIso;
+
+        const costInfo = u.proposalCost ? ` • ${formatRupiah(u.proposalCost)}` : '';
+        successItems.push(`<strong>Baris ${excelRowNum} → ${u.name}</strong>: Proposal #${u.proposalNo || '-'} diupdate ke tahap <strong>${stageRes.step.name}</strong> (${stageRes.step.role})${costInfo}.`);
+      });
+
+      if (successItems.length > 0) {
+        logActivity('Import Excel Proposal', `${successItems.length} proposal diupdate (${errorItems.length} dilewati)`);
+        saveState();
+        renderAll(document.getElementById('globalSearch').value);
+      }
+
+      showImportReportModal(
+        errorItems.length === 0 ? 'Import Excel Berhasil!' : 'Import Excel Selesai dengan Catatan',
+        successItems,
+        errorItems
+      );
+    } catch (err) {
+      showImportReportModal('Gagal Membaca File Excel', [], [`Terjadi kesalahan saat membaca file: ${err.message}`]);
+    } finally {
+      event.target.value = '';
+    }
+  };
+  reader.readAsArrayBuffer(file);
 }
 
 initApp();

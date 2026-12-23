@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="style.css" />
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
   <!-- ==================== LOGIN SCREEN ==================== -->
@@ -194,6 +195,11 @@
             <i data-lucide="download"></i>
             <span>Ekspor CSV</span>
           </button>
+          <label class="nav-item" for="inputImportExcel" style="cursor:pointer;">
+            <i data-lucide="file-spreadsheet"></i>
+            <span>Impor Excel Proposal</span>
+            <input type="file" id="inputImportExcel" accept=".xlsx,.xls" hidden />
+          </label>
           <label class="nav-item" for="inputImportCsv" style="cursor:pointer;">
             <i data-lucide="upload"></i>
             <span>Impor CSV</span>
@@ -245,7 +251,7 @@
                     <span>•</span>
                     <span>Dropdown Detail Unit</span>
                     <span>•</span>
-                    <span>Tracking Approval 8 Level</span>
+                    <span>Tracking Approval 11 Level</span>
                     <span>•</span>
                     <span>Lampiran PDF</span>
                   </div>
@@ -467,6 +473,10 @@
                   <option value="Aktif">Aktif</option>
                   <option value="Non-Aktif">Non-Aktif</option>
                 </select>
+                <label class="btn-secondary" for="inputImportExcelHeader" style="cursor:pointer;white-space:nowrap;">
+                  <i data-lucide="file-spreadsheet" style="width:14px;height:14px;"></i> Import Excel Proposal
+                  <input type="file" id="inputImportExcelHeader" accept=".xlsx,.xls" hidden />
+                </label>
                 <button class="btn-primary" id="btnOpenModalContract">+ Tambah Kontrak</button>
               </div>
             </div>
@@ -580,6 +590,35 @@
         </div>
       </div>
       <iframe id="pdfPreviewFrame" class="pdf-frame" title="Pratinjau PDF"></iframe>
+    </div>
+  </div>
+
+
+  <!-- MODAL APPROVAL STEPPER POP-UP -->
+  <div class="modal-backdrop" id="approvalModalBackdrop">
+    <div class="modal-card modal-approval">
+      <div class="modal-header">
+        <div>
+          <h3 id="approvalModalTitle">Progress Approval Proposal</h3>
+          <p id="approvalModalSub" style="font-size:0.75rem;color:var(--text-muted);margin-top:2px;"></p>
+        </div>
+        <button type="button" id="approvalModalClose"><i data-lucide="x"></i></button>
+      </div>
+      <div id="approvalModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL EXCEL IMPORT REPORT -->
+  <div class="modal-backdrop" id="importReportModalBackdrop">
+    <div class="modal-card modal-approval">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <i data-lucide="file-check-2" style="color:var(--cyan);"></i>
+          <h3 id="importReportTitle">Hasil Import Progress Proposal</h3>
+        </div>
+        <button type="button" id="importReportClose"><i data-lucide="x"></i></button>
+      </div>
+      <div id="importReportBody" class="modal-body"></div>
     </div>
   </div>
 
