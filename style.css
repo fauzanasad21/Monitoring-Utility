@@ -655,20 +655,23 @@ body {
   border-color: var(--pink);
 }
 
-/* ==================== v9: STATUS UNIT, PROCUREMENT & MANUAL NOTE ==================== */
-.note-box {
+/* ==================== v9: PROGRESS NOTE & PO HIGHLIGHT ==================== */
+.progress-note-box {
   background: rgba(245, 158, 11, 0.08);
-  border: 1px dashed rgba(245, 158, 11, 0.45);
-  border-radius: 9px;
-  padding: 8px 11px;
-  font-size: 0.74rem;
-  color: var(--text-main);
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  line-height: 1.4;
+  border: 1px dashed rgba(245, 158, 11, 0.48);
 }
-.note-box strong {
-  color: var(--amber);
-  white-space: nowrap;
+.progress-note-box .meta-label {
+  color: #d97706;
+}
+[data-theme="dark"] .progress-note-box .meta-label {
+  color: #fbbf24;
+}
+.po-note-highlight {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.09);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+.po-note-highlight textarea {
+  border-color: rgba(245, 158, 11, 0.55) !important;
 }

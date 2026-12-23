@@ -38,12 +38,12 @@
           "assetCode": "AST-UTL-BLR-01",
           "capacity": "10 Ton/jam",
           "proposalCost": 0,
-          "procurementStatus": "On Progress Proposal",
+          "progressStage": "On Progress Proposal",
           "progressNote": ""
         },
         {
           "name": "Boiler Unit #2",
-          "status": "Normal",
+          "status": "Trouble",
           "lastUpdate": "2026-12-20",
           "lastServiceDate": "2026-07-02",
           "serviceCycleMonths": 6,
@@ -69,7 +69,7 @@
           "assetCode": "AST-UTL-BLR-02",
           "capacity": "10 Ton/jam",
           "proposalCost": 0,
-          "procurementStatus": "Waiting QUO",
+          "progressStage": "Waiting QUO",
           "progressNote": ""
         }
       ]
@@ -112,7 +112,7 @@
           "assetCode": "AST-UTL-CMP-01",
           "capacity": "75 kW / 12.170 L/m",
           "proposalCost": 0,
-          "procurementStatus": "Waiting QUO",
+          "progressStage": "Waiting QUO",
           "progressNote": ""
         }
       ]
@@ -155,7 +155,7 @@
           "assetCode": "AST-UTL-CHL-01",
           "capacity": "50 TR",
           "proposalCost": 0,
-          "procurementStatus": "PR - Done",
+          "progressStage": "Done",
           "progressNote": ""
         }
       ]
@@ -198,7 +198,7 @@
           "assetCode": "AST-UTL-WTP-01",
           "capacity": "5 m³/jam",
           "proposalCost": 0,
-          "procurementStatus": "Tidak Ada",
+          "progressStage": "",
           "progressNote": ""
         }
       ]
@@ -241,7 +241,7 @@
           "assetCode": "AST-UTL-ELC-01",
           "capacity": "1.600 kVA",
           "proposalCost": 0,
-          "procurementStatus": "On Progress Proposal",
+          "progressStage": "On Progress Proposal",
           "progressNote": ""
         }
       ]
@@ -284,7 +284,7 @@
           "assetCode": "AST-UTL-CNV-01",
           "capacity": "37 Sensor / 5 Line",
           "proposalCost": 0,
-          "procurementStatus": "Tidak Ada",
+          "progressStage": "",
           "progressNote": ""
         }
       ]
@@ -327,7 +327,7 @@
           "assetCode": "AST-UTL-FRK-01/03",
           "capacity": "2.5 Ton",
           "proposalCost": 0,
-          "procurementStatus": "Waiting QUO",
+          "progressStage": "Waiting QUO",
           "progressNote": ""
         }
       ]
@@ -370,7 +370,7 @@
           "assetCode": "AST-UTL-GNT-01",
           "capacity": "4.5 kW",
           "proposalCost": 0,
-          "procurementStatus": "On Progress Proposal",
+          "progressStage": "On Progress Proposal",
           "progressNote": ""
         }
       ]
@@ -413,7 +413,7 @@
           "assetCode": "AST-UTL-HYD-01",
           "capacity": "500 GPM",
           "proposalCost": 0,
-          "procurementStatus": "Tidak Ada",
+          "progressStage": "",
           "progressNote": ""
         }
       ]
@@ -456,7 +456,7 @@
           "assetCode": "AST-UTL-ACS-01/08",
           "capacity": "1–2 PK / unit",
           "proposalCost": 0,
-          "procurementStatus": "On Progress Proposal",
+          "progressStage": "On Progress Proposal",
           "progressNote": ""
         }
       ]
