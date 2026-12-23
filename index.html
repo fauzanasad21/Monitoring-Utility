@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=11" />
+  <link rel="stylesheet" href="style.css?v=12" />
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -125,7 +125,7 @@
           </div>
           <div>
             <h1 class="brand-title">MONITOR TEKNIK ICBP</h1>
-            <p class="brand-subtitle">PT Indofood CBP Sukses Makmur Tbk • FID Purwakarta <span class="pill pill-emerald" style="margin-left:6px;font-size:0.62rem;">v11.0</span></p>
+            <p class="brand-subtitle">PT Indofood CBP Sukses Makmur Tbk • FID Purwakarta <span class="pill pill-emerald" style="margin-left:6px;font-size:0.62rem;">v12.0</span></p>
           </div>
         </div>
 
@@ -630,7 +630,7 @@
       <div class="modal-header">
         <div>
           <h3>Export Kontrak Service ke Excel (.xlsx)</h3>
-          <p style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">Pilih kontrak yang ingin ditarik. File Excel otomatis berisi 2 sheet rapi: <strong>Kontrak Service</strong> &amp; <strong>Detail Unit</strong>.</p>
+          <p style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">Pilih kontrak yang ingin ditarik. File Excel otomatis dibuat <strong>1 sheet simple</strong> (<code>Form Import</code>) agar mudah diedit &amp; di-import kembali.</p>
         </div>
         <button type="button" id="exportModalClose"><i data-lucide="x"></i></button>
       </div>
@@ -670,7 +670,7 @@
           <div class="step-badge">1</div>
           <div class="step-body">
             <strong>Download Form Template Excel</strong>
-            <p>Berisi 3 sheet rapi (<em>Kontrak Service</em>, <em>Detail Unit</em>, dan <em>Referensi</em>) yang siap diisi atau diedit massal.</p>
+            <p>Hanya <strong>1 sheet simple</strong> (11 kolom inti) — cukup isi <em>Kategori Utility</em> &amp; <em>Nama Unit</em> sebagai alamat, kolom lain opsional.</p>
             <button type="button" class="btn-secondary" id="btnBulkDownloadTemplate" style="margin-top:8px;">
               <i data-lucide="file-down" style="width:14px;height:14px;"></i>
               <span>Download Form Excel (.xlsx)</span>
@@ -682,7 +682,7 @@
           <div class="step-badge">2</div>
           <div class="step-body">
             <strong>Upload File Excel yang Sudah Diisi</strong>
-            <p>Sistem otomatis menambah kontrak/unit baru atau memperbarui yang sudah ada berdasarkan <code>ID Kontrak</code> dan <code>Nama Unit</code>.</p>
+            <p>Sistem otomatis mengarahkan data ke kontrak &amp; unit yang benar (berdasarkan <code>Kategori Utility</code> + <code>Nama Unit</code>). Kolom kosong tidak akan menghapus data lama.</p>
             <label class="btn-primary" style="margin-top:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;width:fit-content;">
               <i data-lucide="upload-cloud" style="width:14px;height:14px;"></i>
               <span>Pilih File Excel &amp; Import</span>
@@ -698,6 +698,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>
