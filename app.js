@@ -590,7 +590,7 @@ function renderUnitCardHtml(contract, u, idx) {
 
   const proposalSummaryPill = u.hasProposal
     ? `<span class="pill ${appSummary.cls}" style="font-size:0.64rem;">Proposal: ${appSummary.label}</span>`
-    : `<span class="pill pill-muted" style="font-size:0.64rem;">Tanpa Proposal</span>`;
+    : '';
 
   const proposalSectionHtml = u.hasProposal
     ? `
