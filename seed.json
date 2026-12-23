@@ -39,7 +39,8 @@
           "capacity": "10 Ton/jam",
           "proposalCost": 0,
           "progressStage": "On Progress Proposal",
-          "progressNote": ""
+          "progressNote": "",
+          "acquisitionYear": "2018"
         },
         {
           "name": "Boiler Unit #2",
@@ -70,7 +71,8 @@
           "capacity": "10 Ton/jam",
           "proposalCost": 0,
           "progressStage": "Waiting QUO",
-          "progressNote": ""
+          "progressNote": "",
+          "acquisitionYear": "2018"
         }
       ]
     },
@@ -113,7 +115,8 @@
           "capacity": "75 kW / 12.170 L/m",
           "proposalCost": 0,
           "progressStage": "Waiting QUO",
-          "progressNote": ""
+          "progressNote": "",
+          "acquisitionYear": "2019"
         }
       ]
     },
@@ -156,7 +159,8 @@
           "capacity": "50 TR",
           "proposalCost": 0,
           "progressStage": "Done",
-          "progressNote": ""
+          "progressNote": "",
+          "acquisitionYear": "2021"
         }
       ]
     },
@@ -199,7 +203,8 @@
           "capacity": "5 m³/jam",
           "proposalCost": 0,
           "progressStage": "",
-          "progressNote": ""
+          "progressNote": "",
+          "acquisitionYear": "2017"
         }
       ]
     },
@@ -242,7 +247,8 @@
           "capacity": "1.600 kVA",
           "proposalCost": 0,
           "progressStage": "On Progress Proposal",
-          "progressNote": ""
+          "progressNote": "",
+          "acquisitionYear": "2016"
         }
       ]
     },
@@ -285,7 +291,8 @@
           "capacity": "37 Sensor / 5 Line",
           "proposalCost": 0,
           "progressStage": "",
-          "progressNote": ""
+          "progressNote": "",
+          "acquisitionYear": "2022"
         }
       ]
     },
@@ -328,7 +335,8 @@
           "capacity": "2.5 Ton",
           "proposalCost": 0,
           "progressStage": "Waiting QUO",
-          "progressNote": ""
+          "progressNote": "",
+          "acquisitionYear": "2020"
         }
       ]
     },
@@ -371,7 +379,8 @@
           "capacity": "4.5 kW",
           "proposalCost": 0,
           "progressStage": "On Progress Proposal",
-          "progressNote": ""
+          "progressNote": "",
+          "acquisitionYear": "2023"
         }
       ]
     },
@@ -414,7 +423,8 @@
           "capacity": "500 GPM",
           "proposalCost": 0,
           "progressStage": "",
-          "progressNote": ""
+          "progressNote": "",
+          "acquisitionYear": "2016"
         }
       ]
     },
@@ -457,7 +467,8 @@
           "capacity": "1–2 PK / unit",
           "proposalCost": 0,
           "progressStage": "On Progress Proposal",
-          "progressNote": ""
+          "progressNote": "",
+          "acquisitionYear": "2019"
         }
       ]
     }
