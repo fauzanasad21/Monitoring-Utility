@@ -725,3 +725,45 @@ body {
   font-size: 0.68rem;
   color: var(--text-muted);
 }
+
+/* ==================== v11: IMPORT BULK FORM MODAL ==================== */
+.modal-import-bulk {
+  max-width: 560px;
+  width: min(94vw, 560px);
+}
+.import-bulk-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: 12px;
+  background: var(--subcard-bg);
+  border: 1px solid var(--subtle-border);
+}
+.step-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0ea5e9, #2563eb);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.step-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.step-body strong {
+  font-size: 0.84rem;
+  color: var(--text-main);
+}
+.step-body p {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}

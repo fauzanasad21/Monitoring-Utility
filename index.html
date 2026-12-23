@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=10" />
+  <link rel="stylesheet" href="style.css?v=11" />
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -125,7 +125,7 @@
           </div>
           <div>
             <h1 class="brand-title">MONITOR TEKNIK ICBP</h1>
-            <p class="brand-subtitle">PT Indofood CBP Sukses Makmur Tbk • FID Purwakarta <span class="pill pill-emerald" style="margin-left:6px;font-size:0.62rem;">v10.0</span></p>
+            <p class="brand-subtitle">PT Indofood CBP Sukses Makmur Tbk • FID Purwakarta <span class="pill pill-emerald" style="margin-left:6px;font-size:0.62rem;">v11.0</span></p>
           </div>
         </div>
 
@@ -171,7 +171,7 @@
           <div class="nav-label">MODUL UTILITY</div>
           <button class="nav-item" data-view="contracts">
             <i data-lucide="file-check-2"></i>
-            <span>10 Kontrak Service</span>
+            <span>Kontrak Service</span>
             <i data-lucide="chevron-right" class="nav-arrow"></i>
           </button>
           <button class="nav-item" data-view="tasks">
@@ -195,29 +195,15 @@
             <i data-lucide="file-down"></i>
             <span>Export Excel (.xlsx)</span>
           </button>
-          <label class="nav-item" style="cursor:pointer;">
+          <button class="nav-item" id="btnOpenImportBulkModal">
             <i data-lucide="upload-cloud"></i>
             <span>Import Form Excel</span>
-            <input type="file" id="inputImportBulkExcel" accept=".xlsx,.xls" hidden />
-          </label>
-          <button class="nav-item" id="btnExportCsv">
-            <i data-lucide="download"></i>
-            <span>Ekspor CSV</span>
           </button>
           <label class="nav-item" style="cursor:pointer;">
             <i data-lucide="file-spreadsheet"></i>
             <span>Impor Excel Proposal</span>
             <input type="file" id="inputImportExcel" accept=".xlsx,.xls" hidden />
           </label>
-          <label class="nav-item" for="inputImportCsv" style="cursor:pointer;">
-            <i data-lucide="upload"></i>
-            <span>Impor CSV</span>
-            <input type="file" id="inputImportCsv" accept=".csv" hidden />
-          </label>
-          <button class="nav-item" id="btnResetSeed">
-            <i data-lucide="rotate-ccw"></i>
-            <span>Reset Seed JSON</span>
-          </button>
         </nav>
 
         <div class="sidebar-footer">
@@ -235,7 +221,7 @@
             <span>Info Utility</span>
           </div>
           <div class="ticker-text" id="tickerText">
-            <span>Klik baris kategori di menu 10 Kontrak Service untuk melihat detail unit, proposal approval & lampiran PDF</span>
+            <span>Klik baris kategori di menu Kontrak Service untuk melihat detail unit, proposal approval & lampiran PDF</span>
             <span class="pill pill-emerald">Aktif</span>
           </div>
           <div class="ticker-controls">
@@ -256,7 +242,7 @@
                   <h2>UTILITY & SERVICE CONTRACT MONITOR</h2>
                   <p>Unit Blending & Packing — Pengendalian Kontrak, Preventive Maintenance & Proposal Approval</p>
                   <div class="hero-tags">
-                    <span>10 Kategori Kontrak</span>
+                    <span>Kontrak Service</span>
                     <span>•</span>
                     <span>Dropdown Detail Unit</span>
                     <span>•</span>
@@ -402,8 +388,8 @@
                       <span>Cek Status Unit</span>
                     </button>
                     <button class="quick-tile" id="qaExportReport">
-                      <div class="qt-icon qt-amber"><i data-lucide="file-spreadsheet"></i></div>
-                      <span>Unduh Laporan CSV</span>
+                      <div class="qt-icon qt-amber"><i data-lucide="file-down"></i></div>
+                      <span>Export Excel (.xlsx)</span>
                     </button>
                     <button class="quick-tile" data-jump="team">
                       <div class="qt-icon qt-pink"><i data-lucide="shield-check"></i></div>
@@ -472,7 +458,7 @@
               <div class="card-title">
                 <i data-lucide="file-check-2"></i>
                 <div>
-                  <h3>Daftar 10 Kategori Kontrak Service Utility</h3>
+                  <h3>Daftar Kontrak Service Utility</h3>
                   <small style="color:var(--text-muted);font-size:0.72rem;">Klik baris kategori untuk membuka dropdown detail unit, alur approval proposal & lampiran PDF</small>
                 </div>
               </div>
@@ -485,10 +471,9 @@
                 <button type="button" class="btn-secondary" id="btnOpenExportModalHeader" style="white-space:nowrap;">
                   <i data-lucide="file-down" style="width:14px;height:14px;"></i> Export Excel
                 </button>
-                <label class="btn-secondary" style="cursor:pointer;white-space:nowrap;">
+                <button type="button" class="btn-secondary" id="btnOpenImportBulkModalHeader" style="white-space:nowrap;">
                   <i data-lucide="upload-cloud" style="width:14px;height:14px;"></i> Import Form Excel
-                  <input type="file" id="inputImportBulkExcelHeader" accept=".xlsx,.xls" hidden />
-                </label>
+                </button>
                 <label class="btn-secondary" style="cursor:pointer;white-space:nowrap;">
                   <i data-lucide="file-spreadsheet" style="width:14px;height:14px;"></i> Import Proposal
                   <input type="file" id="inputImportExcelHeader" accept=".xlsx,.xls" hidden />
@@ -669,6 +654,50 @@
     </div>
   </div>
 
-  <script src="app.js?v=10"></script>
+
+  <!-- MODAL IMPORT FORM EXCEL -->
+  <div class="modal-backdrop" id="importBulkModalBackdrop">
+    <div class="modal-card modal-import-bulk">
+      <div class="modal-header">
+        <div>
+          <h3>Import Form Excel (.xlsx)</h3>
+          <p style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">Unduh form template terlebih dahulu agar format kolom &amp; dropdown sesuai saat di-import.</p>
+        </div>
+        <button type="button" id="importBulkModalClose"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="import-bulk-step">
+          <div class="step-badge">1</div>
+          <div class="step-body">
+            <strong>Download Form Template Excel</strong>
+            <p>Berisi 3 sheet rapi (<em>Kontrak Service</em>, <em>Detail Unit</em>, dan <em>Referensi</em>) yang siap diisi atau diedit massal.</p>
+            <button type="button" class="btn-secondary" id="btnBulkDownloadTemplate" style="margin-top:8px;">
+              <i data-lucide="file-down" style="width:14px;height:14px;"></i>
+              <span>Download Form Excel (.xlsx)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="import-bulk-step">
+          <div class="step-badge">2</div>
+          <div class="step-body">
+            <strong>Upload File Excel yang Sudah Diisi</strong>
+            <p>Sistem otomatis menambah kontrak/unit baru atau memperbarui yang sudah ada berdasarkan <code>ID Kontrak</code> dan <code>Nama Unit</code>.</p>
+            <label class="btn-primary" style="margin-top:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;width:fit-content;">
+              <i data-lucide="upload-cloud" style="width:14px;height:14px;"></i>
+              <span>Pilih File Excel &amp; Import</span>
+              <input type="file" id="inputImportBulkExcel" accept=".xlsx,.xls" hidden />
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-actions" style="margin-top:10px;">
+          <button type="button" class="btn-secondary" id="btnImportBulkCancel">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=11"></script>
 </body>
 </html>
