@@ -12,448 +12,577 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body>
-  <!-- TOP HEADER BANNER -->
-  <header class="top-header">
-    <div class="header-overlay"></div>
-    <div class="header-content">
-      <div class="brand-area">
-        <div class="brand-emblem">
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <section id="loginScreen" class="login-screen" aria-label="Halaman Login">
+    <div class="login-aurora">
+      <span class="aurora-blob blob-1"></span>
+      <span class="aurora-blob blob-2"></span>
+      <span class="aurora-blob blob-3"></span>
+    </div>
+
+    <div class="login-topbar">
+      <button type="button" class="login-back-btn" id="btnGuestAccess">
+        <i data-lucide="chevron-left"></i>
+        <span>Mode Pratinjau</span>
+      </button>
+
+      <button type="button" class="login-theme-btn" id="btnLoginThemeToggle" aria-label="Ganti Tema">
+        <i data-lucide="sun" id="loginThemeIcon"></i>
+        <span id="loginThemeLabel">Mode Terang</span>
+      </button>
+    </div>
+
+    <div class="login-center">
+      <div class="login-brand">
+        <div class="login-brand-icon">
           <i data-lucide="cpu"></i>
         </div>
-        <div>
-          <h1 class="brand-title">MONITOR TEKNIK ICBP</h1>
-          <p class="brand-subtitle">PT Indofood CBP Sukses Makmur Tbk • FID Purwakarta</p>
-        </div>
+        <span>MONITOR TEKNIK ICBP</span>
       </div>
 
-      <div class="header-tagline">
-        <span>Reliable Plant Utilities • Zero Unplanned Downtime</span>
-      </div>
-
-      <div class="header-actions">
-        <div class="search-pill">
-          <i data-lucide="search"></i>
-          <input type="text" id="globalSearch" placeholder="Cari kontrak, peralatan, PIC..." />
+      <div class="login-card">
+        <div class="login-card-head">
+          <h2>Welcome Back!</h2>
+          <p>Silakan masuk menggunakan akun Teknik Utility ICBP Purwakarta.</p>
         </div>
 
-        <button class="theme-toggle" id="btnThemeToggle" title="Ganti Mode Gelap / Terang" aria-label="Ganti Tema">
-          <i data-lucide="sun" id="themeIcon"></i>
-          <span id="themeLabel">Mode Terang</span>
-        </button>
-
-        <div class="user-pill">
-          <div class="user-avatar">FA</div>
-          <div class="user-meta">
-            <span class="user-name">Fauzan Asad M.</span>
-            <span class="user-role">SPV Teknik Utility</span>
+        <form id="loginForm" class="login-form">
+          <div class="form-group">
+            <label for="loginEmail">Email / NIK Karyawan</label>
+            <div class="input-field">
+              <input
+                type="text"
+                id="loginEmail"
+                name="email"
+                placeholder="fauzan.asad@indofoodcbp.co.id"
+                value="fauzan.asad@indofoodcbp.co.id"
+                required
+              />
+            </div>
           </div>
-        </div>
+
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <div class="input-field">
+              <input
+                type="password"
+                id="loginPassword"
+                name="password"
+                placeholder="Masukkan Password"
+                value="icbp2026"
+                required
+              />
+              <button type="button" class="pwd-toggle" id="btnTogglePwd" aria-label="Tampilkan Password">
+                <i data-lucide="eye-off" id="pwdEyeIcon"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="login-options">
+            <label class="remember-check">
+              <input type="checkbox" id="rememberMe" checked />
+              <span>Remember me</span>
+            </label>
+            <button type="button" class="forgot-link" id="btnForgotPwd">Forgot password?</button>
+          </div>
+
+          <div id="loginFeedback" class="login-feedback" role="status"></div>
+
+          <button type="submit" class="btn-signin" id="btnSignIn">
+            <span>Sign in</span>
+            <i data-lucide="arrow-right"></i>
+          </button>
+
+          <button type="button" class="btn-sso" id="btnGoogleSignIn">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+            </svg>
+            <span>Sign in with Google Workspace</span>
+          </button>
+        </form>
+
+        <p class="login-footer-note">
+          Belum memiliki akses operator/teknisi?
+          <button type="button" id="btnRequestAccess">Ajukan Akses</button>
+        </p>
       </div>
     </div>
-  </header>
+  </section>
 
-  <!-- MAIN SHELL -->
-  <div class="app-shell">
-    <!-- LEFT SIDEBAR -->
-    <aside class="sidebar">
-      <nav class="nav-group">
-        <button class="nav-item active" data-view="dashboard">
-          <i data-lucide="layout-dashboard"></i>
-          <span>Dashboard</span>
-        </button>
-
-        <div class="nav-label">MODUL UTILITY</div>
-        <button class="nav-item" data-view="contracts">
-          <i data-lucide="file-check-2"></i>
-          <span>10 Kontrak Service</span>
-          <i data-lucide="chevron-right" class="nav-arrow"></i>
-        </button>
-        <button class="nav-item" data-view="tasks">
-          <i data-lucide="clipboard-list"></i>
-          <span>Tugas & PM</span>
-          <i data-lucide="chevron-right" class="nav-arrow"></i>
-        </button>
-        <button class="nav-item" data-view="equipment">
-          <i data-lucide="settings-2"></i>
-          <span>Peralatan Utility</span>
-          <i data-lucide="chevron-right" class="nav-arrow"></i>
-        </button>
-        <button class="nav-item" data-view="team">
-          <i data-lucide="users"></i>
-          <span>Tim & Vendor PIC</span>
-          <i data-lucide="chevron-right" class="nav-arrow"></i>
-        </button>
-
-        <div class="nav-label">DATA & EKSPOR</div>
-        <button class="nav-item" id="btnExportCsv">
-          <i data-lucide="download"></i>
-          <span>Ekspor CSV</span>
-        </button>
-        <label class="nav-item" for="inputImportCsv" style="cursor:pointer;">
-          <i data-lucide="upload"></i>
-          <span>Impor CSV</span>
-          <input type="file" id="inputImportCsv" accept=".csv" hidden />
-        </label>
-        <button class="nav-item" id="btnResetSeed">
-          <i data-lucide="rotate-ccw"></i>
-          <span>Reset Seed JSON</span>
-        </button>
-      </nav>
-
-      <div class="sidebar-footer">
-        <strong>FID PURWAKARTA</strong>
-        <span>Safety • Reliability • Efficiency</span>
-      </div>
-    </aside>
-
-    <!-- WORKSPACE -->
-    <main class="workspace">
-      <!-- ANNOUNCEMENT TICKER -->
-      <div class="ticker-bar">
-        <div class="ticker-badge">
-          <i data-lucide="megaphone"></i>
-          <span>Info Utility</span>
+  <!-- ==================== MAIN APPLICATION ==================== -->
+  <div id="appContainer" class="app-container is-hidden">
+    <!-- TOP HEADER BANNER -->
+    <header class="top-header">
+      <div class="header-overlay"></div>
+      <div class="header-content">
+        <div class="brand-area">
+          <div class="brand-emblem">
+            <i data-lucide="cpu"></i>
+          </div>
+          <div>
+            <h1 class="brand-title">MONITOR TEKNIK ICBP</h1>
+            <p class="brand-subtitle">PT Indofood CBP Sukses Makmur Tbk • FID Purwakarta</p>
+          </div>
         </div>
-        <div class="ticker-text" id="tickerText">
-          <span>Overhaul Refractory Chamber Boiler & Inspeksi Steam Trap Line 1–5 berjalan sesuai jadwal</span>
-          <span class="pill pill-emerald">Aktif</span>
+
+        <div class="header-tagline">
+          <span>Reliable Plant Utilities • Zero Unplanned Downtime</span>
         </div>
-        <div class="ticker-controls">
-          <button id="tickerPrev" title="Sebelumnya"><i data-lucide="chevron-left"></i></button>
-          <button id="tickerNext" title="Berikutnya"><i data-lucide="chevron-right"></i></button>
+
+        <div class="header-actions">
+          <div class="search-pill">
+            <i data-lucide="search"></i>
+            <input type="text" id="globalSearch" placeholder="Cari kontrak, aset, proposal..." />
+          </div>
+
+          <button class="theme-toggle" id="btnThemeToggle" title="Ganti Mode Gelap / Terang" aria-label="Ganti Tema">
+            <i data-lucide="sun" id="themeIcon"></i>
+            <span id="themeLabel">Mode Terang</span>
+          </button>
+
+          <div class="user-pill">
+            <div class="user-avatar" id="userAvatarInitials">FA</div>
+            <div class="user-meta">
+              <span class="user-name" id="headerUserName">Fauzan Asad M.</span>
+              <span class="user-role" id="headerUserRole">SPV Teknik Utility</span>
+            </div>
+            <button type="button" class="logout-icon-btn" id="btnLogout" title="Keluar / Log Out" aria-label="Keluar">
+              <i data-lucide="log-out"></i>
+            </button>
+          </div>
         </div>
       </div>
+    </header>
 
-      <!-- VIEW: DASHBOARD -->
-      <section id="view-dashboard" class="view-section active">
-        <div class="dashboard-grid">
-          <!-- CENTER CANVAS (70%) -->
-          <div class="center-canvas">
-            <!-- HERO BANNER -->
-            <div class="hero-banner">
-              <div class="hero-overlay"></div>
-              <div class="hero-content">
-                <h2>UTILITY & SERVICE CONTRACT MONITOR</h2>
-                <p>Unit Blending & Packing — Pengendalian Kontrak, Preventive Maintenance & Kesiapan Aset</p>
-                <div class="hero-tags">
-                  <span>10 Kategori Kontrak</span>
-                  <span>•</span>
-                  <span>LOTO & JSA Compliant</span>
-                  <span>•</span>
-                  <span>Real-Time Tracking</span>
-                </div>
-              </div>
-            </div>
+    <!-- MAIN SHELL -->
+    <div class="app-shell">
+      <!-- LEFT SIDEBAR -->
+      <aside class="sidebar">
+        <nav class="nav-group">
+          <button class="nav-item active" data-view="dashboard">
+            <i data-lucide="layout-dashboard"></i>
+            <span>Dashboard</span>
+          </button>
 
-            <!-- 4 KPI CARDS + SPARKLINES -->
-            <div class="kpi-grid">
-              <div class="kpi-card kpi-blue">
-                <div class="kpi-top">
-                  <div class="kpi-icon"><i data-lucide="file-text"></i></div>
-                  <div>
-                    <span class="kpi-label">Total Kontrak Aktif</span>
-                    <div class="kpi-value" id="kpiContracts">10</div>
+          <div class="nav-label">MODUL UTILITY</div>
+          <button class="nav-item" data-view="contracts">
+            <i data-lucide="file-check-2"></i>
+            <span>10 Kontrak Service</span>
+            <i data-lucide="chevron-right" class="nav-arrow"></i>
+          </button>
+          <button class="nav-item" data-view="tasks">
+            <i data-lucide="clipboard-list"></i>
+            <span>Tugas & PM</span>
+            <i data-lucide="chevron-right" class="nav-arrow"></i>
+          </button>
+          <button class="nav-item" data-view="equipment">
+            <i data-lucide="settings-2"></i>
+            <span>Peralatan Utility</span>
+            <i data-lucide="chevron-right" class="nav-arrow"></i>
+          </button>
+          <button class="nav-item" data-view="team">
+            <i data-lucide="users"></i>
+            <span>Tim & Vendor PIC</span>
+            <i data-lucide="chevron-right" class="nav-arrow"></i>
+          </button>
+
+          <div class="nav-label">DATA & EKSPOR</div>
+          <button class="nav-item" id="btnExportCsv">
+            <i data-lucide="download"></i>
+            <span>Ekspor CSV</span>
+          </button>
+          <label class="nav-item" for="inputImportCsv" style="cursor:pointer;">
+            <i data-lucide="upload"></i>
+            <span>Impor CSV</span>
+            <input type="file" id="inputImportCsv" accept=".csv" hidden />
+          </label>
+          <button class="nav-item" id="btnResetSeed">
+            <i data-lucide="rotate-ccw"></i>
+            <span>Reset Seed JSON</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <strong>FID PURWAKARTA</strong>
+          <span>Safety • Reliability • Efficiency</span>
+        </div>
+      </aside>
+
+      <!-- WORKSPACE -->
+      <main class="workspace">
+        <!-- ANNOUNCEMENT TICKER -->
+        <div class="ticker-bar animate-in" style="--delay: 0.04s">
+          <div class="ticker-badge">
+            <i data-lucide="megaphone"></i>
+            <span>Info Utility</span>
+          </div>
+          <div class="ticker-text" id="tickerText">
+            <span>Klik baris kategori di menu 10 Kontrak Service untuk melihat detail unit, proposal approval & lampiran PDF</span>
+            <span class="pill pill-emerald">Aktif</span>
+          </div>
+          <div class="ticker-controls">
+            <button id="tickerPrev" title="Sebelumnya"><i data-lucide="chevron-left"></i></button>
+            <button id="tickerNext" title="Berikutnya"><i data-lucide="chevron-right"></i></button>
+          </div>
+        </div>
+
+        <!-- VIEW: DASHBOARD -->
+        <section id="view-dashboard" class="view-section active">
+          <div class="dashboard-grid">
+            <!-- CENTER CANVAS (70%) -->
+            <div class="center-canvas">
+              <!-- HERO BANNER -->
+              <div class="hero-banner animate-in" style="--delay: 0.08s">
+                <div class="hero-overlay"></div>
+                <div class="hero-content">
+                  <h2>UTILITY & SERVICE CONTRACT MONITOR</h2>
+                  <p>Unit Blending & Packing — Pengendalian Kontrak, Preventive Maintenance & Proposal Approval</p>
+                  <div class="hero-tags">
+                    <span>10 Kategori Kontrak</span>
+                    <span>•</span>
+                    <span>Dropdown Detail Unit</span>
+                    <span>•</span>
+                    <span>Tracking Approval 8 Level</span>
+                    <span>•</span>
+                    <span>Lampiran PDF</span>
                   </div>
                 </div>
-                <div class="kpi-footer">
-                  <span class="trend-up" id="kpiContractsTrend">↑ 100% Terverifikasi</span>
-                  <div class="sparkline-wrap"><canvas id="sparkContracts"></canvas></div>
-                </div>
               </div>
 
-              <div class="kpi-card kpi-emerald">
-                <div class="kpi-top">
-                  <div class="kpi-icon"><i data-lucide="check-circle-2"></i></div>
-                  <div>
-                    <span class="kpi-label">Kesiapan Peralatan</span>
-                    <div class="kpi-value" id="kpiReadiness">96.4%</div>
-                  </div>
-                </div>
-                <div class="kpi-footer">
-                  <span class="trend-up">↑ +1.8% vs bulan lalu</span>
-                  <div class="sparkline-wrap"><canvas id="sparkReadiness"></canvas></div>
-                </div>
-              </div>
-
-              <div class="kpi-card kpi-purple">
-                <div class="kpi-top">
-                  <div class="kpi-icon"><i data-lucide="wrench"></i></div>
-                  <div>
-                    <span class="kpi-label">PM & Tugas Terbuka</span>
-                    <div class="kpi-value" id="kpiTasks">14</div>
-                  </div>
-                </div>
-                <div class="kpi-footer">
-                  <span class="trend-neutral">4 Prioritas Tinggi</span>
-                  <div class="sparkline-wrap"><canvas id="sparkTasks"></canvas></div>
-                </div>
-              </div>
-
-              <div class="kpi-card kpi-amber">
-                <div class="kpi-top">
-                  <div class="kpi-icon"><i data-lucide="alert-triangle"></i></div>
-                  <div>
-                    <span class="kpi-label">Kontrak Jatuh Tempo</span>
-                    <div class="kpi-value" id="kpiExpiring">2</div>
-                  </div>
-                </div>
-                <div class="kpi-footer">
-                  <span class="trend-warn">Dalam 60 hari ke depan</span>
-                  <div class="sparkline-wrap"><canvas id="sparkExpiring"></canvas></div>
-                </div>
-              </div>
-            </div>
-
-            <!-- ROW 2: DONUT CHART & BAR CHART -->
-            <div class="charts-row">
-              <div class="glass-card">
-                <div class="card-header">
-                  <div class="card-title">
-                    <i data-lucide="pie-chart"></i>
-                    <h3>Status Pelaksanaan Kontrak & PM</h3>
-                  </div>
-                  <select id="donutFilter" class="glass-select">
-                    <option value="contracts">Status Kontrak</option>
-                    <option value="tasks">Status Tugas PM</option>
-                  </select>
-                </div>
-                <div class="donut-layout">
-                  <div class="donut-canvas-box">
-                    <canvas id="donutChart"></canvas>
-                    <div class="donut-center">
-                      <span class="donut-center-label" id="donutCenterLabel">Total</span>
-                      <strong class="donut-center-val" id="donutCenterVal">10</strong>
+              <!-- 4 KPI CARDS + SPARKLINES -->
+              <div class="kpi-grid">
+                <div class="kpi-card kpi-blue animate-in" style="--delay: 0.12s">
+                  <div class="kpi-top">
+                    <div class="kpi-icon"><i data-lucide="file-text"></i></div>
+                    <div>
+                      <span class="kpi-label">Total Kontrak Aktif</span>
+                      <div class="kpi-value" id="kpiContracts">10</div>
                     </div>
                   </div>
-                  <div class="donut-legend" id="donutLegend"></div>
-                </div>
-              </div>
-
-              <div class="glass-card">
-                <div class="card-header">
-                  <div class="card-title">
-                    <i data-lucide="bar-chart-3"></i>
-                    <h3>Distribusi Aset & Tugas per Utility</h3>
-                  </div>
-                  <select id="barFilter" class="glass-select">
-                    <option value="progress">Progress PM (%)</option>
-                    <option value="assets">Jumlah Unit Aset</option>
-                  </select>
-                </div>
-                <div class="bar-canvas-box">
-                  <canvas id="barChart"></canvas>
-                </div>
-              </div>
-            </div>
-
-            <!-- ROW 3: UPCOMING SCHEDULE & QUICK ACTIONS -->
-            <div class="bottom-row">
-              <div class="glass-card">
-                <div class="card-header">
-                  <div class="card-title">
-                    <i data-lucide="calendar-clock"></i>
-                    <h3>Jadwal Service & Inspeksi Terdekat</h3>
-                  </div>
-                  <button class="link-btn" data-jump="tasks">Lihat Semua →</button>
-                </div>
-                <div class="schedule-list" id="upcomingList"></div>
-              </div>
-
-              <div class="glass-card">
-                <div class="card-header">
-                  <div class="card-title">
-                    <i data-lucide="zap"></i>
-                    <h3>Aksi Cepat Operasional</h3>
+                  <div class="kpi-footer">
+                    <span class="trend-up" id="kpiContractsTrend">↑ Terverifikasi</span>
+                    <div class="sparkline-wrap"><canvas id="sparkContracts"></canvas></div>
                   </div>
                 </div>
-                <div class="quick-grid">
-                  <button class="quick-tile" id="qaAddTask">
-                    <div class="qt-icon qt-blue"><i data-lucide="plus-circle"></i></div>
-                    <span>Tambah Tugas PM</span>
-                  </button>
-                  <button class="quick-tile" id="qaAddContract">
-                    <div class="qt-icon qt-emerald"><i data-lucide="file-plus"></i></div>
-                    <span>Update Kontrak</span>
-                  </button>
-                  <button class="quick-tile" data-jump="equipment">
-                    <div class="qt-icon qt-purple"><i data-lucide="cpu"></i></div>
-                    <span>Cek Status Unit</span>
-                  </button>
-                  <button class="quick-tile" id="qaExportReport">
-                    <div class="qt-icon qt-amber"><i data-lucide="file-spreadsheet"></i></div>
-                    <span>Unduh Laporan CSV</span>
-                  </button>
-                  <button class="quick-tile" data-jump="team">
-                    <div class="qt-icon qt-pink"><i data-lucide="shield-check"></i></div>
-                    <span>PIC & Vendor</span>
-                  </button>
-                  <button class="quick-tile" id="qaSyncSeed">
-                    <div class="qt-icon qt-cyan"><i data-lucide="refresh-cw"></i></div>
-                    <span>Sinkron Data</span>
-                  </button>
+
+                <div class="kpi-card kpi-emerald animate-in" style="--delay: 0.16s">
+                  <div class="kpi-top">
+                    <div class="kpi-icon"><i data-lucide="check-circle-2"></i></div>
+                    <div>
+                      <span class="kpi-label">Kesiapan Peralatan</span>
+                      <div class="kpi-value" id="kpiReadiness">96.4%</div>
+                    </div>
+                  </div>
+                  <div class="kpi-footer">
+                    <span class="trend-up">↑ +1.8% vs bulan lalu</span>
+                    <div class="sparkline-wrap"><canvas id="sparkReadiness"></canvas></div>
+                  </div>
+                </div>
+
+                <div class="kpi-card kpi-purple animate-in" style="--delay: 0.20s">
+                  <div class="kpi-top">
+                    <div class="kpi-icon"><i data-lucide="wrench"></i></div>
+                    <div>
+                      <span class="kpi-label">PM & Tugas Terbuka</span>
+                      <div class="kpi-value" id="kpiTasks">14</div>
+                    </div>
+                  </div>
+                  <div class="kpi-footer">
+                    <span class="trend-neutral" id="kpiTasksSub">Prioritas Tinggi</span>
+                    <div class="sparkline-wrap"><canvas id="sparkTasks"></canvas></div>
+                  </div>
+                </div>
+
+                <div class="kpi-card kpi-amber animate-in" style="--delay: 0.24s">
+                  <div class="kpi-top">
+                    <div class="kpi-icon"><i data-lucide="alert-triangle"></i></div>
+                    <div>
+                      <span class="kpi-label">Jadwal H-7 / Terlewat</span>
+                      <div class="kpi-value" id="kpiExpiring">2</div>
+                    </div>
+                  </div>
+                  <div class="kpi-footer">
+                    <span class="trend-warn">Kedatangan service</span>
+                    <div class="sparkline-wrap"><canvas id="sparkExpiring"></canvas></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ROW 2: DONUT CHART & BAR CHART -->
+              <div class="charts-row">
+                <div class="glass-card animate-in" style="--delay: 0.28s">
+                  <div class="card-header">
+                    <div class="card-title">
+                      <i data-lucide="pie-chart"></i>
+                      <h3>Status Pelaksanaan Kontrak & PM</h3>
+                    </div>
+                    <select id="donutFilter" class="glass-select">
+                      <option value="contracts">Status Kontrak</option>
+                      <option value="tasks">Status Tugas PM</option>
+                    </select>
+                  </div>
+                  <div class="donut-layout">
+                    <div class="donut-canvas-box">
+                      <canvas id="donutChart"></canvas>
+                      <div class="donut-center">
+                        <span class="donut-center-label" id="donutCenterLabel">Total</span>
+                        <strong class="donut-center-val" id="donutCenterVal">10</strong>
+                      </div>
+                    </div>
+                    <div class="donut-legend" id="donutLegend"></div>
+                  </div>
+                </div>
+
+                <div class="glass-card animate-in" style="--delay: 0.32s">
+                  <div class="card-header">
+                    <div class="card-title">
+                      <i data-lucide="bar-chart-3"></i>
+                      <h3>Distribusi Unit Aset per Kategori</h3>
+                    </div>
+                    <select id="barFilter" class="glass-select">
+                      <option value="assets">Jumlah Unit Aset</option>
+                      <option value="cycle">Siklus Service (Bln)</option>
+                    </select>
+                  </div>
+                  <div class="bar-canvas-box">
+                    <canvas id="barChart"></canvas>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ROW 3: UPCOMING SCHEDULE & QUICK ACTIONS -->
+              <div class="bottom-row">
+                <div class="glass-card animate-in" style="--delay: 0.36s">
+                  <div class="card-header">
+                    <div class="card-title">
+                      <i data-lucide="calendar-clock"></i>
+                      <h3>Jadwal Service & Inspeksi Terdekat</h3>
+                    </div>
+                    <button class="link-btn" data-jump="contracts">Lihat Kontrak →</button>
+                  </div>
+                  <div class="schedule-list" id="upcomingList"></div>
+                </div>
+
+                <div class="glass-card animate-in" style="--delay: 0.40s">
+                  <div class="card-header">
+                    <div class="card-title">
+                      <i data-lucide="zap"></i>
+                      <h3>Aksi Cepat Operasional</h3>
+                    </div>
+                  </div>
+                  <div class="quick-grid">
+                    <button class="quick-tile" id="qaAddTask">
+                      <div class="qt-icon qt-blue"><i data-lucide="plus-circle"></i></div>
+                      <span>Tambah Tugas PM</span>
+                    </button>
+                    <button class="quick-tile" id="qaAddContract">
+                      <div class="qt-icon qt-emerald"><i data-lucide="file-plus"></i></div>
+                      <span>Tambah Kontrak</span>
+                    </button>
+                    <button class="quick-tile" data-jump="equipment">
+                      <div class="qt-icon qt-purple"><i data-lucide="cpu"></i></div>
+                      <span>Cek Status Unit</span>
+                    </button>
+                    <button class="quick-tile" id="qaExportReport">
+                      <div class="qt-icon qt-amber"><i data-lucide="file-spreadsheet"></i></div>
+                      <span>Unduh Laporan CSV</span>
+                    </button>
+                    <button class="quick-tile" data-jump="team">
+                      <div class="qt-icon qt-pink"><i data-lucide="shield-check"></i></div>
+                      <span>PIC & Vendor</span>
+                    </button>
+                    <button class="quick-tile" id="qaSyncSeed">
+                      <div class="qt-icon qt-cyan"><i data-lucide="refresh-cw"></i></div>
+                      <span>Sinkron Data</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <!-- RIGHT PANEL (30%) -->
-          <aside class="right-panel">
-            <!-- GREETING CARD -->
-            <div class="glass-card greeting-card">
-              <div>
-                <div class="date-row">
-                  <i data-lucide="calendar"></i>
-                  <span id="currentDateText">Rabu, 16 Des 2026</span>
+            <!-- RIGHT PANEL (30%) -->
+            <aside class="right-panel">
+              <!-- GREETING CARD -->
+              <div class="glass-card greeting-card animate-in" style="--delay: 0.14s">
+                <div>
+                  <div class="date-row">
+                    <i data-lucide="calendar"></i>
+                    <span id="currentDateText">Rabu, 23 Des 2026</span>
+                  </div>
+                  <h3 class="greeting-title" id="greetingTitle">Selamat Bertugas, Fauzan</h3>
+                  <p class="greeting-sub">SPV Teknik Utility • FID Purwakarta</p>
                 </div>
-                <h3 class="greeting-title">Selamat Bertugas, Fauzan</h3>
-                <p class="greeting-sub">SPV Teknik Utility • Grade 14</p>
-              </div>
-              <div class="greeting-badge">
-                <i data-lucide="shield"></i>
-                <span>Zero Accident</span>
-              </div>
-            </div>
-
-            <!-- RECENT ACTIVITY -->
-            <div class="glass-card">
-              <div class="card-header">
-                <div class="card-title">
-                  <i data-lucide="history"></i>
-                  <h3>Aktivitas Terbaru</h3>
+                <div class="greeting-badge">
+                  <i data-lucide="shield"></i>
+                  <span>Zero Accident</span>
                 </div>
-                <button class="link-btn" data-jump="tasks">Detail →</button>
               </div>
-              <div class="activity-list" id="activityList"></div>
-            </div>
 
-            <!-- MULTI-SERIES LINE CHART -->
-            <div class="glass-card">
-              <div class="card-header">
-                <div class="card-title">
-                  <i data-lucide="trending-up"></i>
-                  <h3>Tren Kepatuhan PM vs Temuan</h3>
+              <!-- RECENT ACTIVITY -->
+              <div class="glass-card animate-in" style="--delay: 0.22s">
+                <div class="card-header">
+                  <div class="card-title">
+                    <i data-lucide="history"></i>
+                    <h3>Aktivitas Terbaru</h3>
+                  </div>
+                  <button class="link-btn" data-jump="tasks">Detail →</button>
                 </div>
-                <span class="badge-subtle">6 Bulan</span>
+                <div class="activity-list" id="activityList"></div>
               </div>
-              <div class="line-canvas-box">
-                <canvas id="trendChart"></canvas>
+
+              <!-- MULTI-SERIES LINE CHART -->
+              <div class="glass-card animate-in" style="--delay: 0.30s">
+                <div class="card-header">
+                  <div class="card-title">
+                    <i data-lucide="trending-up"></i>
+                    <h3>Tren Kepatuhan PM vs Temuan</h3>
+                  </div>
+                  <span class="badge-subtle">6 Bulan</span>
+                </div>
+                <div class="line-canvas-box">
+                  <canvas id="trendChart"></canvas>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- VIEW: 10 KONTRAK SERVICE -->
+        <section id="view-contracts" class="view-section">
+          <div class="glass-card">
+            <div class="card-header">
+              <div class="card-title">
+                <i data-lucide="file-check-2"></i>
+                <div>
+                  <h3>Daftar 10 Kategori Kontrak Service Utility</h3>
+                  <small style="color:var(--text-muted);font-size:0.72rem;">Klik baris kategori untuk membuka dropdown detail unit, alur approval proposal & lampiran PDF</small>
+                </div>
+              </div>
+              <div class="filter-bar">
+                <select id="filterContractStatus" class="glass-select">
+                  <option value="ALL">Semua Status</option>
+                  <option value="Aktif">Aktif</option>
+                  <option value="Perpanjangan">Perpanjangan</option>
+                  <option value="Review PR">Review PR</option>
+                </select>
+                <button class="btn-primary" id="btnOpenModalContract">+ Tambah Kontrak</button>
               </div>
             </div>
-          </aside>
-        </div>
-      </section>
+            <div class="table-wrap">
+              <table class="data-table contract-table">
+                <thead>
+                  <tr>
+                    <th style="width:36px;"></th>
+                    <th>Kategori Utility</th>
+                    <th>Kode Asset</th>
+                    <th>Thn Akuisisi</th>
+                    <th>Vendor / Kontraktor</th>
+                    <th>No. Kontrak / PR</th>
+                    <th>Awal Kontrak</th>
+                    <th>Akhir Kontrak</th>
+                    <th>Kedatangan Selanjutnya</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="contractsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
 
-      <!-- VIEW: 10 KONTRAK SERVICE -->
-      <section id="view-contracts" class="view-section">
-        <div class="glass-card">
-          <div class="card-header">
-            <div class="card-title">
-              <i data-lucide="file-check-2"></i>
-              <h3>Daftar 10 Kategori Kontrak Service Utility</h3>
+        <!-- VIEW: TUGAS & PM -->
+        <section id="view-tasks" class="view-section">
+          <div class="glass-card">
+            <div class="card-header">
+              <div class="card-title">
+                <i data-lucide="clipboard-list"></i>
+                <h3>Monitoring Tugas & Preventive Maintenance</h3>
+              </div>
+              <div class="filter-bar">
+                <select id="filterTaskPriority" class="glass-select">
+                  <option value="ALL">Semua Prioritas</option>
+                  <option value="Tinggi">Prioritas Tinggi</option>
+                  <option value="Sedang">Prioritas Sedang</option>
+                  <option value="Normal">Normal</option>
+                </select>
+                <button class="btn-primary" id="btnOpenModalTask">+ Tugas Baru</button>
+              </div>
             </div>
-            <div class="filter-bar">
-              <select id="filterContractStatus" class="glass-select">
-                <option value="ALL">Semua Status</option>
-                <option value="Aktif">Aktif</option>
-                <option value="Perpanjangan">Perpanjangan</option>
-                <option value="Review PR">Review PR</option>
-              </select>
-              <button class="btn-primary" id="btnOpenModalContract">+ Tambah / Edit Kontrak</button>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Deskripsi Pekerjaan</th>
+                    <th>Kategori</th>
+                    <th>PIC</th>
+                    <th>Target</th>
+                    <th>Prioritas</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tasksTableBody"></tbody>
+              </table>
             </div>
           </div>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Kode</th>
-                  <th>Kategori Utility</th>
-                  <th>Vendor / Kontraktor</th>
-                  <th>No. Kontrak / PR</th>
-                  <th>Berakhir</th>
-                  <th>Progress</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody id="contractsTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- VIEW: TUGAS & PM -->
-      <section id="view-tasks" class="view-section">
-        <div class="glass-card">
-          <div class="card-header">
-            <div class="card-title">
-              <i data-lucide="clipboard-list"></i>
-              <h3>Monitoring Tugas & Preventive Maintenance</h3>
+        <!-- VIEW: PERALATAN UTILITY -->
+        <section id="view-equipment" class="view-section">
+          <div class="glass-card">
+            <div class="card-header">
+              <div class="card-title">
+                <i data-lucide="settings-2"></i>
+                <h3>Inventaris & Status Peralatan Utama Utility</h3>
+              </div>
             </div>
-            <div class="filter-bar">
-              <select id="filterTaskPriority" class="glass-select">
-                <option value="ALL">Semua Prioritas</option>
-                <option value="Tinggi">Prioritas Tinggi</option>
-                <option value="Sedang">Prioritas Sedang</option>
-                <option value="Normal">Normal</option>
-              </select>
-              <button class="btn-primary" id="btnOpenModalTask">+ Tugas Baru</button>
-            </div>
+            <div class="equipment-grid" id="equipmentGrid"></div>
           </div>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Deskripsi Pekerjaan</th>
-                  <th>Kategori</th>
-                  <th>PIC</th>
-                  <th>Target</th>
-                  <th>Prioritas</th>
-                  <th>Status</th>
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="tasksTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- VIEW: PERALATAN UTILITY -->
-      <section id="view-equipment" class="view-section">
-        <div class="glass-card">
-          <div class="card-header">
-            <div class="card-title">
-              <i data-lucide="settings-2"></i>
-              <h3>Inventaris & Status Peralatan Utama Utility</h3>
+        <!-- VIEW: TIM & PIC -->
+        <section id="view-team" class="view-section">
+          <div class="glass-card">
+            <div class="card-header">
+              <div class="card-title">
+                <i data-lucide="users"></i>
+                <h3>Struktur Koordinasi Teknik, Approval & Vendor</h3>
+              </div>
             </div>
+            <div class="team-grid" id="teamGrid"></div>
           </div>
-          <div class="equipment-grid" id="equipmentGrid"></div>
-        </div>
-      </section>
-
-      <!-- VIEW: TIM & PIC -->
-      <section id="view-team" class="view-section">
-        <div class="glass-card">
-          <div class="card-header">
-            <div class="card-title">
-              <i data-lucide="users"></i>
-              <h3>Struktur Koordinasi Teknik, Procurement & Vendor</h3>
-            </div>
-          </div>
-          <div class="team-grid" id="teamGrid"></div>
-        </div>
-      </section>
-    </main>
+        </section>
+      </main>
+    </div>
   </div>
 
-  <!-- MODAL FORM TAMBAH TUGAS / KONTRAK -->
+  <!-- MODAL FORM (REUSABLE: TASK, CONTRACT, UNIT EDIT) -->
   <div class="modal-backdrop" id="modalBackdrop">
-    <div class="modal-card">
+    <div class="modal-card" id="modalCard">
       <div class="modal-header">
-        <h3 id="modalTitle">Tambah Tugas PM</h3>
-        <button id="modalClose"><i data-lucide="x"></i></button>
+        <h3 id="modalTitle">Form Data</h3>
+        <button type="button" id="modalClose"><i data-lucide="x"></i></button>
       </div>
       <form id="modalForm" class="modal-body"></form>
+    </div>
+  </div>
+
+  <!-- MODAL PDF PREVIEW -->
+  <div class="modal-backdrop" id="pdfModalBackdrop">
+    <div class="modal-card modal-pdf">
+      <div class="modal-header">
+        <h3 id="pdfModalTitle">Pratinjau Dokumen PDF</h3>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <a id="pdfDownloadLink" class="btn-secondary" download>Unduh PDF</a>
+          <button type="button" id="pdfModalClose"><i data-lucide="x"></i></button>
+        </div>
+      </div>
+      <iframe id="pdfPreviewFrame" class="pdf-frame" title="Pratinjau PDF"></iframe>
     </div>
   </div>
 
