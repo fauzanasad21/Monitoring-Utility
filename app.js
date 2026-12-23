@@ -1,5 +1,5 @@
-const SEED_DATA_FALLBACK = {"contracts": [{"id": "boiler", "shortName": "Boiler", "category": "Boiler & Steam System", "acquisitionYear": "2018", "vendor": "PT Thermindo Energi", "startDate": "2026-07-01", "endDate": "2027-06-30", "nextServiceDate": "2026-12-28", "units": [{"name": "Boiler Unit #1", "status": "Trouble", "lastUpdate": "2026-12-22", "lastServiceDate": "2026-06-28", "serviceCycleMonths": 6, "proposalNo": "PROP/ICBP-FID/UTL/2026/041", "proposalTitle": "Penggantian Refractory Chamber & Kalibrasi Burner Boiler #1", "serviceReport": "Emisi flue gas masih dalam batas normal, namun ditemukan keretakan minor pada refractory chamber & kebocoran ringan pada 2 steam trap Line 3.", "recommendation": "Penggantian part refractory castable, gasket manhole, dan 2 unit steam trap.", "scope": "Inspeksi water-side & fire-side, acid cleaning & neutralizer, uji pembakaran (O2/CO), inspeksi safety valve & PJK3 Disnaker.", "approvals": [true, true, true, false, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-BLR-01", "capacity": "10 Ton/jam", "proposalCost": 0, "progressStage": "On Progress Proposal", "progressNote": ""}, {"name": "Boiler Unit #2", "status": "Trouble", "lastUpdate": "2026-12-20", "lastServiceDate": "2026-07-02", "serviceCycleMonths": 6, "proposalNo": "", "proposalTitle": "Penggantian Sensor Level Water Column Boiler #2", "serviceReport": "Operasi normal pada tekanan 7 bar; pembacaan elektroda level air sempat fluktuatif saat blowdown.", "recommendation": "Penggantian probe water level sensor & pembersihan sight glass.", "scope": "Pembersihan tube & sootblower, pengecekan kualitas air umpan (pH, hardness, TDS), kalibrasi pressure switch & burner.", "approvals": [false, false, false, false, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-BLR-02", "capacity": "10 Ton/jam", "proposalCost": 0, "progressStage": "Waiting QUO", "progressNote": ""}]}, {"id": "compressor", "shortName": "Kompresor", "category": "Air Compressor & Dryer", "acquisitionYear": "2019", "vendor": "PT Atlas Copco Nusantara", "startDate": "2026-02-15", "endDate": "2027-02-15", "nextServiceDate": "2026-12-19", "units": [{"name": "Kaeser / Screw Compressor #1", "status": "Trouble", "lastUpdate": "2026-12-18", "lastServiceDate": "2026-09-19", "serviceCycleMonths": 3, "proposalNo": "PROP/ICBP-FID/UTL/2026/048", "proposalTitle": "Overhaul Preventive 4.000 Jam & Filter Element Compressor #1", "serviceReport": "Delta-P oil separator meningkat, tekanan header bumbu sempat turun <4 bar saat beban puncak.", "recommendation": "Ganti Filter Element E-E-71 (qty 3), oil separator & pelumas sintetik.", "scope": "Servis rutin 4.000 jam, pembersihan cooler, pengecekan kebocoran pipa udara & drain dryer.", "approvals": [true, false, false, false, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-CMP-01", "capacity": "75 kW / 12.170 L/m", "proposalCost": 0, "progressStage": "Waiting QUO", "progressNote": ""}]}, {"id": "chiller", "shortName": "Chiller", "category": "Chiller & HVAC System", "acquisitionYear": "2021", "vendor": "PT Trane Indonesia", "startDate": "2026-09-01", "endDate": "2027-08-31", "nextServiceDate": "2027-01-15", "units": [{"name": "Oil Chiller Cooling Jacket", "status": "Normal", "lastUpdate": "2026-12-15", "lastServiceDate": "2026-10-15", "serviceCycleMonths": 3, "proposalNo": "", "proposalTitle": "", "serviceReport": "Suhu suplai stabil, tekanan refrigerant normal, tidak ada indikasi kebocoran.", "recommendation": "Lanjutkan PM rutin pembersihan kondensor & cek arus kompresor.", "scope": "Descaling kondensor, cek refrigerant pressure, kalibrasi sensor suhu & pembersihan filter AHU.", "approvals": [true, true, true, true, true, true, true, true, false, false, true], "attachments": [], "assetCode": "AST-UTL-CHL-01", "capacity": "50 TR", "proposalCost": 0, "progressStage": "Done", "progressNote": ""}]}, {"id": "wtp", "shortName": "WTP/RO", "category": "Water Treatment & RO", "acquisitionYear": "2017", "vendor": "PT Tirta Murni Engineering", "startDate": "2026-10-01", "endDate": "2027-09-30", "nextServiceDate": "2027-01-20", "units": [{"name": "RO & Demin Water Plant #1", "status": "Normal", "lastUpdate": "2026-12-16", "lastServiceDate": "2026-10-20", "serviceCycleMonths": 3, "proposalNo": "", "proposalTitle": "", "serviceReport": "TDS output < 10 ppm, pH sesuai standar air umpan boiler.", "recommendation": "Siapkan stok cartridge filter 5 micron untuk siklus berikutnya.", "scope": "Backwash sand/carbon filter, CIP membrane RO, kalibrasi TDS & pH meter.", "approvals": [false, false, false, false, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-WTP-01", "capacity": "5 m³/jam", "proposalCost": 0, "progressStage": "", "progressNote": ""}]}, {"id": "lvmdp", "shortName": "LVMDP", "category": "LVMDP, Cubicle 20kV & Genset", "acquisitionYear": "2016", "vendor": "PT Schneider Electric Service", "startDate": "2026-11-01", "endDate": "2027-10-31", "nextServiceDate": "2026-12-30", "units": [{"name": "Panel LVMDP & Trafo #1", "status": "Trouble", "lastUpdate": "2026-12-14", "lastServiceDate": "2026-06-30", "serviceCycleMonths": 6, "proposalNo": "PROP/ICBP-FID/UTL/2026/038", "proposalTitle": "Perbaikan Plafon GRC & Penambahan Exhaust Fan Ruang Panel LVMDP", "serviceReport": "Thermography busbar aman, namun suhu ruang panel tinggi dan plafon berlubang rawan tetesan air.", "recommendation": "Ganti plafon dengan GRC tahan panas & pasang exhaust fan industrial.", "scope": "Thermography panel, uji DGA oli trafo, uji tahanan isolasi/kontak, pembersihan cubicle 20 kV.", "approvals": [true, true, true, true, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-ELC-01", "capacity": "1.600 kVA", "proposalCost": 0, "progressStage": "On Progress Proposal", "progressNote": ""}]}, {"id": "conveyor", "shortName": "Conveyor", "category": "Conveyor & Sensor Interlock", "acquisitionYear": "2022", "vendor": "PT Otomasi Industri Mandiri", "startDate": "2026-06-01", "endDate": "2027-05-30", "nextServiceDate": "2027-02-10", "units": [{"name": "Conveyor Line Finished Goods", "status": "Normal", "lastUpdate": "2026-12-12", "lastServiceDate": "2026-11-10", "serviceCycleMonths": 3, "proposalNo": "", "proposalTitle": "", "serviceReport": "37 sensor Autonics terkalibrasi, interlock motor trip bekerja baik.", "recommendation": "Cek alignment bracket sensor setiap 2 minggu.", "scope": "Kalibrasi sensor ultrasonik/photoelectric, cek program PLC Mitsubishi & HMI, inspeksi motor gearbox.", "approvals": [false, false, false, false, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-CNV-01", "capacity": "37 Sensor / 5 Line", "proposalCost": 0, "progressStage": "", "progressNote": ""}]}, {"id": "forklift", "shortName": "Forklift", "category": "Forklift & Material Handling", "acquisitionYear": "2020", "vendor": "PT Traktor Nusantara", "startDate": "2026-03-01", "endDate": "2027-02-28", "nextServiceDate": "2027-01-05", "units": [{"name": "Forklift Elektrik #1–#3", "status": "Normal", "lastUpdate": "2026-12-17", "lastServiceDate": "2026-10-05", "serviceCycleMonths": 3, "proposalNo": "", "proposalTitle": "Perpanjangan Kontrak Service Forklift 2027", "serviceReport": "Rem & sistem hidrolik aman, kapasitas baterai 88%.", "recommendation": "Review harga perpanjangan kontrak tahunan.", "scope": "PM berkala 3 bulanan, cek baterai & charger, uji sistem hidrolik, rem & rantai mast.", "approvals": [false, false, false, false, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-FRK-01/03", "capacity": "2.5 Ton", "proposalCost": 0, "progressStage": "Waiting QUO", "progressNote": ""}]}, {"id": "gantry", "shortName": "Gantry", "category": "Finished Goods Gantry Robot", "acquisitionYear": "2023", "vendor": "PT Kuka Robotics Mitra", "startDate": "2026-08-01", "endDate": "2027-07-31", "nextServiceDate": "2027-02-01", "units": [{"name": "Servo Drive Delta ASD-A2-4543-E (2 Unit)", "status": "Trouble", "lastUpdate": "2026-12-14", "lastServiceDate": "2026-08-01", "serviceCycleMonths": 6, "proposalNo": "PROP/ICBP-FID/UTL/2026/044", "proposalTitle": "Perbaikan 2 Unit Servo Drive Gantry Sortir Karton", "serviceReport": "Ditemukan alarm error intermittent pada driver gantry sortir karton bumbu & minyak.", "recommendation": "Kirim perbaikan servo drive ke vendor resmi & backup parameter.", "scope": "PM linear rail, greasing, backup parameter servo & kalibrasi posisi picker.", "approvals": [true, true, false, false, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-GNT-01", "capacity": "4.5 kW", "proposalCost": 0, "progressStage": "On Progress Proposal", "progressNote": ""}]}, {"id": "hydrant", "shortName": "Hydrant", "category": "Fire Hydrant & Alarm System", "acquisitionYear": "2016", "vendor": "PT Proteksi Jaya Abadi", "startDate": "2026-12-01", "endDate": "2027-11-30", "nextServiceDate": "2027-03-01", "units": [{"name": "Jockey, Electric & Diesel Fire Pump", "status": "Normal", "lastUpdate": "2026-12-01", "lastServiceDate": "2026-12-01", "serviceCycleMonths": 3, "proposalNo": "", "proposalTitle": "", "serviceReport": "Tekanan jaringan hydrant stabil 7.5 bar, auto-start jockey pump normal.", "recommendation": "Lanjutkan weekly test running diesel pump.", "scope": "Inspeksi panel hydrant, uji tekanan, pengecekan selang, nozzle & detector alarm.", "approvals": [false, false, false, false, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-HYD-01", "capacity": "500 GPM", "proposalCost": 0, "progressStage": "", "progressNote": ""}]}, {"id": "acsplit", "shortName": "AC Split", "category": "AC Ruangan & Workshop", "acquisitionYear": "2019", "vendor": "PT Sejuk Mandiri Teknik", "startDate": "2026-01-01", "endDate": "2027-12-31", "nextServiceDate": "2027-01-12", "units": [{"name": "AC Laboratorium (8 Unit)", "status": "Trouble", "lastUpdate": "2026-12-14", "lastServiceDate": "2026-10-12", "serviceCycleMonths": 3, "proposalNo": "PROP/ICBP-FID/UTL/2026/045", "proposalTitle": "Penggantian 8 Unit AC Laboratorium (Ruang Patogen, Preparasi, dll.)", "serviceReport": "Usia unit lama, performa kompresor menurun, cover keropos & sering bocor air.", "recommendation": "Penggantian menyeluruh 8 unit AC baru.", "scope": "Cuci AC berkala, cek tekanan freon, pembersihan drainase & pengecekan kelistrikan indoor/outdoor.", "approvals": [true, true, true, false, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-ACS-01/08", "capacity": "1–2 PK / unit", "proposalCost": 0, "progressStage": "On Progress Proposal", "progressNote": ""}]}], "tasks": [{"id": "PM-101", "title": "Inspeksi Refractory Chamber & Steam Trap Line 1–5", "category": "Boiler & Steam System", "pic": "Pak Didik", "dueDate": "28 Des", "priority": "Tinggi", "status": "In Progress"}, {"id": "PM-102", "title": "Penggantian Filter Element & Oil Separator Compressor #1", "category": "Air Compressor & Dryer", "pic": "Operator Shift 1", "dueDate": "24 Des", "priority": "Tinggi", "status": "Open"}, {"id": "PM-103", "title": "Thermography Busbar LVMDP & Pengecekan Exhaust Fan", "category": "LVMDP, Cubicle 20kV & Genset", "pic": "Pak Mahrus Ivan", "dueDate": "30 Des", "priority": "Sedang", "status": "Open"}, {"id": "PM-104", "title": "Kalibrasi 37 Sensor Autonics BR100 Conveyor Cascaded Stop", "category": "Conveyor & Sensor Interlock", "pic": "Teknisi Otomasi", "dueDate": "29 Des", "priority": "Sedang", "status": "In Progress"}], "equipment": [{"name": "Steam Boiler Package #1 & #2", "area": "Utility House", "units": 2, "readiness": 97.5, "status": "Normal Operasi"}, {"name": "Screw Air Compressor 75 kW", "area": "Compressor Room", "units": 4, "readiness": 95.0, "status": "Standby Ready"}, {"name": "Water Cooled Chiller & AHU", "area": "Blending & Packing", "units": 6, "readiness": 96.8, "status": "Normal Operasi"}, {"name": "LVMDP & Cubicle 20 kV", "area": "Gardu Induk Pabrik", "units": 8, "readiness": 98.2, "status": "Suhu Busbar Normal"}, {"name": "Line Conveyor & Gantry Robot", "area": "Packing Hall", "units": 12, "readiness": 94.5, "status": "Interlock Aktif"}, {"name": "RO & Demin Water Plant", "area": "WTP Area", "units": 3, "readiness": 96.4, "status": "TDS < 10 ppm"}], "team": [{"name": "Muriawan", "role": "Approval #1 — Manager Teknik", "dept": "Plant Purwakarta"}, {"name": "Angelinda", "role": "Approval #2 — Manager Accounting", "dept": "Plant Purwakarta"}, {"name": "Heru", "role": "Approval #3 — Manager Factory", "dept": "Plant Purwakarta"}, {"name": "Prio", "role": "Approval #4 — Manager Teknik HO", "dept": "Head Office"}, {"name": "Marini", "role": "Approval #5 — Manager Manufacturing HO", "dept": "Head Office"}, {"name": "Gunawan", "role": "Approval #6 — Manager Accounting HO", "dept": "Head Office"}, {"name": "Suzi Indriani", "role": "Approval #7 — Wakadiv", "dept": "Divisi FID"}, {"name": "Sulianto", "role": "Approval #8 — Kadiv", "dept": "Divisi FID"}, {"name": "Bakrie", "role": "Approval #9 — SPV Accounting HO", "dept": "Head Office"}, {"name": "Board of Director", "role": "Approval #10 — BOD", "dept": "Board of Director"}, {"name": "Done", "role": "Approval #11 — Selesai / Final", "dept": "Status Akhir"}], "activities": [{"title": "Proposal Boiler #1 diupdate", "detail": "Approval sampai Heru (Manager Factory)", "time": "22 Des"}, {"title": "Jadwal Kompresor terlewat", "detail": "Kedatangan service lewat dari 19 Des 2026", "time": "20 Des"}, {"title": "Proposal AC Lab 8 Unit", "detail": "Menunggu review Manager Teknik HO", "time": "14 Des"}, {"title": "Validasi JSA & LOTO Panel LVMDP", "detail": "Ventilasi ruang panel ditingkatkan", "time": "14 Des"}]}; pembacaan elektroda level air sempat fluktuatif saat blowdown.", "recommendation": "Penggantian probe water level sensor & pembersihan sight glass.", "scope": "Pembersihan tube & sootblower, pengecekan kualitas air umpan (pH, hardness, TDS), kalibrasi pressure switch & burner.", "approvals": [false, false, false, false, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-BLR-02", "capacity": "10 Ton/jam", "proposalCost": 0}]}, {"id": "compressor", "shortName": "Kompresor", "category": "Air Compressor & Dryer", "acquisitionYear": "2019", "vendor": "PT Atlas Copco Nusantara", "startDate": "2026-02-15", "endDate": "2027-02-15", "nextServiceDate": "2026-12-19", "units": [{"name": "Kaeser / Screw Compressor #1", "status": "Menunggu Penawaran", "lastUpdate": "2026-12-18", "lastServiceDate": "2026-09-19", "serviceCycleMonths": 3, "proposalNo": "PROP/ICBP-FID/UTL/2026/048", "proposalTitle": "Overhaul Preventive 4.000 Jam & Filter Element Compressor #1", "serviceReport": "Delta-P oil separator meningkat, tekanan header bumbu sempat turun <4 bar saat beban puncak.", "recommendation": "Ganti Filter Element E-E-71 (qty 3), oil separator & pelumas sintetik.", "scope": "Servis rutin 4.000 jam, pembersihan cooler, pengecekan kebocoran pipa udara & drain dryer.", "approvals": [true, false, false, false, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-CMP-01", "capacity": "75 kW / 12.170 L/m", "proposalCost": 0}]}, {"id": "chiller", "shortName": "Chiller", "category": "Chiller & HVAC System", "acquisitionYear": "2021", "vendor": "PT Trane Indonesia", "startDate": "2026-09-01", "endDate": "2027-08-31", "nextServiceDate": "2027-01-15", "units": [{"name": "Oil Chiller Cooling Jacket", "status": "Normal / OK", "lastUpdate": "2026-12-15", "lastServiceDate": "2026-10-15", "serviceCycleMonths": 3, "proposalNo": "", "proposalTitle": "", "serviceReport": "Suhu suplai stabil, tekanan refrigerant normal, tidak ada indikasi kebocoran.", "recommendation": "Lanjutkan PM rutin pembersihan kondensor & cek arus kompresor.", "scope": "Descaling kondensor, cek refrigerant pressure, kalibrasi sensor suhu & pembersihan filter AHU.", "approvals": [true, true, true, true, true, true, true, true, false, false, true], "attachments": [], "assetCode": "AST-UTL-CHL-01", "capacity": "50 TR", "proposalCost": 0}]}, {"id": "wtp", "shortName": "WTP/RO", "category": "Water Treatment & RO", "acquisitionYear": "2017", "vendor": "PT Tirta Murni Engineering", "startDate": "2026-10-01", "endDate": "2027-09-30", "nextServiceDate": "2027-01-20", "units": [{"name": "RO & Demin Water Plant #1", "status": "Normal / OK", "lastUpdate": "2026-12-16", "lastServiceDate": "2026-10-20", "serviceCycleMonths": 3, "proposalNo": "", "proposalTitle": "", "serviceReport": "TDS output < 10 ppm, pH sesuai standar air umpan boiler.", "recommendation": "Siapkan stok cartridge filter 5 micron untuk siklus berikutnya.", "scope": "Backwash sand/carbon filter, CIP membrane RO, kalibrasi TDS & pH meter.", "approvals": [false, false, false, false, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-WTP-01", "capacity": "5 m³/jam", "proposalCost": 0}]}, {"id": "lvmdp", "shortName": "LVMDP", "category": "LVMDP, Cubicle 20kV & Genset", "acquisitionYear": "2016", "vendor": "PT Schneider Electric Service", "startDate": "2026-11-01", "endDate": "2027-10-31", "nextServiceDate": "2026-12-30", "units": [{"name": "Panel LVMDP & Trafo #1", "status": "Sedang Jalan Proposal", "lastUpdate": "2026-12-14", "lastServiceDate": "2026-06-30", "serviceCycleMonths": 6, "proposalNo": "PROP/ICBP-FID/UTL/2026/038", "proposalTitle": "Perbaikan Plafon GRC & Penambahan Exhaust Fan Ruang Panel LVMDP", "serviceReport": "Thermography busbar aman, namun suhu ruang panel tinggi dan plafon berlubang rawan tetesan air.", "recommendation": "Ganti plafon dengan GRC tahan panas & pasang exhaust fan industrial.", "scope": "Thermography panel, uji DGA oli trafo, uji tahanan isolasi/kontak, pembersihan cubicle 20 kV.", "approvals": [true, true, true, true, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-ELC-01", "capacity": "1.600 kVA", "proposalCost": 0}]}, {"id": "conveyor", "shortName": "Conveyor", "category": "Conveyor & Sensor Interlock", "acquisitionYear": "2022", "vendor": "PT Otomasi Industri Mandiri", "startDate": "2026-06-01", "endDate": "2027-05-30", "nextServiceDate": "2027-02-10", "units": [{"name": "Conveyor Line Finished Goods", "status": "Normal / OK", "lastUpdate": "2026-12-12", "lastServiceDate": "2026-11-10", "serviceCycleMonths": 3, "proposalNo": "", "proposalTitle": "", "serviceReport": "37 sensor Autonics terkalibrasi, interlock motor trip bekerja baik.", "recommendation": "Cek alignment bracket sensor setiap 2 minggu.", "scope": "Kalibrasi sensor ultrasonik/photoelectric, cek program PLC Mitsubishi & HMI, inspeksi motor gearbox.", "approvals": [false, false, false, false, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-CNV-01", "capacity": "37 Sensor / 5 Line", "proposalCost": 0}]}, {"id": "forklift", "shortName": "Forklift", "category": "Forklift & Material Handling", "acquisitionYear": "2020", "vendor": "PT Traktor Nusantara", "startDate": "2026-03-01", "endDate": "2027-02-28", "nextServiceDate": "2027-01-05", "units": [{"name": "Forklift Elektrik #1–#3", "status": "Menunggu Penawaran", "lastUpdate": "2026-12-17", "lastServiceDate": "2026-10-05", "serviceCycleMonths": 3, "proposalNo": "", "proposalTitle": "Perpanjangan Kontrak Service Forklift 2027", "serviceReport": "Rem & sistem hidrolik aman, kapasitas baterai 88%.", "recommendation": "Review harga perpanjangan kontrak tahunan.", "scope": "PM berkala 3 bulanan, cek baterai & charger, uji sistem hidrolik, rem & rantai mast.", "approvals": [false, false, false, false, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-FRK-01/03", "capacity": "2.5 Ton", "proposalCost": 0}]}, {"id": "gantry", "shortName": "Gantry", "category": "Finished Goods Gantry Robot", "acquisitionYear": "2023", "vendor": "PT Kuka Robotics Mitra", "startDate": "2026-08-01", "endDate": "2027-07-31", "nextServiceDate": "2027-02-01", "units": [{"name": "Servo Drive Delta ASD-A2-4543-E (2 Unit)", "status": "Sedang Jalan Proposal", "lastUpdate": "2026-12-14", "lastServiceDate": "2026-08-01", "serviceCycleMonths": 6, "proposalNo": "PROP/ICBP-FID/UTL/2026/044", "proposalTitle": "Perbaikan 2 Unit Servo Drive Gantry Sortir Karton", "serviceReport": "Ditemukan alarm error intermittent pada driver gantry sortir karton bumbu & minyak.", "recommendation": "Kirim perbaikan servo drive ke vendor resmi & backup parameter.", "scope": "PM linear rail, greasing, backup parameter servo & kalibrasi posisi picker.", "approvals": [true, true, false, false, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-GNT-01", "capacity": "4.5 kW", "proposalCost": 0}]}, {"id": "hydrant", "shortName": "Hydrant", "category": "Fire Hydrant & Alarm System", "acquisitionYear": "2016", "vendor": "PT Proteksi Jaya Abadi", "startDate": "2026-12-01", "endDate": "2027-11-30", "nextServiceDate": "2027-03-01", "units": [{"name": "Jockey, Electric & Diesel Fire Pump", "status": "Normal / OK", "lastUpdate": "2026-12-01", "lastServiceDate": "2026-12-01", "serviceCycleMonths": 3, "proposalNo": "", "proposalTitle": "", "serviceReport": "Tekanan jaringan hydrant stabil 7.5 bar, auto-start jockey pump normal.", "recommendation": "Lanjutkan weekly test running diesel pump.", "scope": "Inspeksi panel hydrant, uji tekanan, pengecekan selang, nozzle & detector alarm.", "approvals": [false, false, false, false, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-HYD-01", "capacity": "500 GPM", "proposalCost": 0}]}, {"id": "acsplit", "shortName": "AC Split", "category": "AC Ruangan & Workshop", "acquisitionYear": "2019", "vendor": "PT Sejuk Mandiri Teknik", "startDate": "2026-01-01", "endDate": "2027-12-31", "nextServiceDate": "2027-01-12", "units": [{"name": "AC Laboratorium (8 Unit)", "status": "Sedang Jalan Proposal", "lastUpdate": "2026-12-14", "lastServiceDate": "2026-10-12", "serviceCycleMonths": 3, "proposalNo": "PROP/ICBP-FID/UTL/2026/045", "proposalTitle": "Penggantian 8 Unit AC Laboratorium (Ruang Patogen, Preparasi, dll.)", "serviceReport": "Usia unit lama, performa kompresor menurun, cover keropos & sering bocor air.", "recommendation": "Penggantian menyeluruh 8 unit AC baru.", "scope": "Cuci AC berkala, cek tekanan freon, pembersihan drainase & pengecekan kelistrikan indoor/outdoor.", "approvals": [true, true, true, false, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-ACS-01/08", "capacity": "1–2 PK / unit", "proposalCost": 0}]}], "tasks": [{"id": "PM-101", "title": "Inspeksi Refractory Chamber & Steam Trap Line 1–5", "category": "Boiler & Steam System", "pic": "Pak Didik", "dueDate": "28 Des", "priority": "Tinggi", "status": "In Progress"}, {"id": "PM-102", "title": "Penggantian Filter Element & Oil Separator Compressor #1", "category": "Air Compressor & Dryer", "pic": "Operator Shift 1", "dueDate": "24 Des", "priority": "Tinggi", "status": "Open"}, {"id": "PM-103", "title": "Thermography Busbar LVMDP & Pengecekan Exhaust Fan", "category": "LVMDP, Cubicle 20kV & Genset", "pic": "Pak Mahrus Ivan", "dueDate": "30 Des", "priority": "Sedang", "status": "Open"}, {"id": "PM-104", "title": "Kalibrasi 37 Sensor Autonics BR100 Conveyor Cascaded Stop", "category": "Conveyor & Sensor Interlock", "pic": "Teknisi Otomasi", "dueDate": "29 Des", "priority": "Sedang", "status": "In Progress"}], "equipment": [{"name": "Steam Boiler Package #1 & #2", "area": "Utility House", "units": 2, "readiness": 97.5, "status": "Normal Operasi"}, {"name": "Screw Air Compressor 75 kW", "area": "Compressor Room", "units": 4, "readiness": 95.0, "status": "Standby Ready"}, {"name": "Water Cooled Chiller & AHU", "area": "Blending & Packing", "units": 6, "readiness": 96.8, "status": "Normal Operasi"}, {"name": "LVMDP & Cubicle 20 kV", "area": "Gardu Induk Pabrik", "units": 8, "readiness": 98.2, "status": "Suhu Busbar Normal"}, {"name": "Line Conveyor & Gantry Robot", "area": "Packing Hall", "units": 12, "readiness": 94.5, "status": "Interlock Aktif"}, {"name": "RO & Demin Water Plant", "area": "WTP Area", "units": 3, "readiness": 96.4, "status": "TDS < 10 ppm"}], "team": [{"name": "Muriawan", "role": "Approval #1 — Manager Teknik", "dept": "Plant Purwakarta"}, {"name": "Angelinda", "role": "Approval #2 — Manager Accounting", "dept": "Plant Purwakarta"}, {"name": "Heru", "role": "Approval #3 — Manager Factory", "dept": "Plant Purwakarta"}, {"name": "Prio", "role": "Approval #4 — Manager Teknik HO", "dept": "Head Office"}, {"name": "Marini", "role": "Approval #5 — Manager Manufacturing HO", "dept": "Head Office"}, {"name": "Gunawan", "role": "Approval #6 — Manager Accounting HO", "dept": "Head Office"}, {"name": "Suzi Indriani", "role": "Approval #7 — Wakadiv", "dept": "Divisi FID"}, {"name": "Sulianto", "role": "Approval #8 — Kadiv", "dept": "Divisi FID"}, {"name": "Bakrie", "role": "Approval #9 — SPV Accounting HO", "dept": "Head Office"}, {"name": "Board of Director", "role": "Approval #10 — BOD", "dept": "Board of Director"}, {"name": "Done", "role": "Approval #11 — Selesai / Final", "dept": "Status Akhir"}], "activities": [{"title": "Proposal Boiler #1 diupdate", "detail": "Approval sampai Heru (Manager Factory)", "time": "22 Des"}, {"title": "Jadwal Kompresor terlewat", "detail": "Kedatangan service lewat dari 19 Des 2026", "time": "20 Des"}, {"title": "Proposal AC Lab 8 Unit", "detail": "Menunggu review Manager Teknik HO", "time": "14 Des"}, {"title": "Validasi JSA & LOTO Panel LVMDP", "detail": "Ventilasi ruang panel ditingkatkan", "time": "14 Des"}]};
-const STORAGE_KEY = 'monitor_teknik_icbp_v9';
+const SEED_DATA_FALLBACK = {"contracts": [{"id": "boiler", "shortName": "Boiler", "category": "Boiler & Steam System", "acquisitionYear": "2018", "vendor": "PT Thermindo Energi", "startDate": "2026-07-01", "endDate": "2027-06-30", "nextServiceDate": "2026-12-28", "units": [{"name": "Boiler Unit #1", "status": "Trouble", "lastUpdate": "2026-12-22", "lastServiceDate": "2026-06-28", "serviceCycleMonths": 6, "proposalNo": "PROP/ICBP-FID/UTL/2026/041", "proposalTitle": "Penggantian Refractory Chamber & Kalibrasi Burner Boiler #1", "serviceReport": "Emisi flue gas masih dalam batas normal, namun ditemukan keretakan minor pada refractory chamber & kebocoran ringan pada 2 steam trap Line 3.", "recommendation": "Penggantian part refractory castable, gasket manhole, dan 2 unit steam trap.", "scope": "Inspeksi water-side & fire-side, acid cleaning & neutralizer, uji pembakaran (O2/CO), inspeksi safety valve & PJK3 Disnaker.", "approvals": [true, true, true, false, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-BLR-01", "capacity": "10 Ton/jam", "proposalCost": 0, "progressStage": "On Progress Proposal", "progressNote": ""}, {"name": "Boiler Unit #2", "status": "Trouble", "lastUpdate": "2026-12-20", "lastServiceDate": "2026-07-02", "serviceCycleMonths": 6, "proposalNo": "", "proposalTitle": "Penggantian Sensor Level Water Column Boiler #2", "serviceReport": "Operasi normal pada tekanan 7 bar; pembacaan elektroda level air sempat fluktuatif saat blowdown.", "recommendation": "Penggantian probe water level sensor & pembersihan sight glass.", "scope": "Pembersihan tube & sootblower, pengecekan kualitas air umpan (pH, hardness, TDS), kalibrasi pressure switch & burner.", "approvals": [false, false, false, false, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-BLR-02", "capacity": "10 Ton/jam", "proposalCost": 0, "progressStage": "Waiting QUO", "progressNote": ""}]}, {"id": "compressor", "shortName": "Kompresor", "category": "Air Compressor & Dryer", "acquisitionYear": "2019", "vendor": "PT Atlas Copco Nusantara", "startDate": "2026-02-15", "endDate": "2027-02-15", "nextServiceDate": "2026-12-19", "units": [{"name": "Kaeser / Screw Compressor #1", "status": "Trouble", "lastUpdate": "2026-12-18", "lastServiceDate": "2026-09-19", "serviceCycleMonths": 3, "proposalNo": "PROP/ICBP-FID/UTL/2026/048", "proposalTitle": "Overhaul Preventive 4.000 Jam & Filter Element Compressor #1", "serviceReport": "Delta-P oil separator meningkat, tekanan header bumbu sempat turun <4 bar saat beban puncak.", "recommendation": "Ganti Filter Element E-E-71 (qty 3), oil separator & pelumas sintetik.", "scope": "Servis rutin 4.000 jam, pembersihan cooler, pengecekan kebocoran pipa udara & drain dryer.", "approvals": [true, false, false, false, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-CMP-01", "capacity": "75 kW / 12.170 L/m", "proposalCost": 0, "progressStage": "Waiting QUO", "progressNote": ""}]}, {"id": "chiller", "shortName": "Chiller", "category": "Chiller & HVAC System", "acquisitionYear": "2021", "vendor": "PT Trane Indonesia", "startDate": "2026-09-01", "endDate": "2027-08-31", "nextServiceDate": "2027-01-15", "units": [{"name": "Oil Chiller Cooling Jacket", "status": "Normal", "lastUpdate": "2026-12-15", "lastServiceDate": "2026-10-15", "serviceCycleMonths": 3, "proposalNo": "", "proposalTitle": "", "serviceReport": "Suhu suplai stabil, tekanan refrigerant normal, tidak ada indikasi kebocoran.", "recommendation": "Lanjutkan PM rutin pembersihan kondensor & cek arus kompresor.", "scope": "Descaling kondensor, cek refrigerant pressure, kalibrasi sensor suhu & pembersihan filter AHU.", "approvals": [true, true, true, true, true, true, true, true, false, false, true], "attachments": [], "assetCode": "AST-UTL-CHL-01", "capacity": "50 TR", "proposalCost": 0, "progressStage": "Done", "progressNote": ""}]}, {"id": "wtp", "shortName": "WTP/RO", "category": "Water Treatment & RO", "acquisitionYear": "2017", "vendor": "PT Tirta Murni Engineering", "startDate": "2026-10-01", "endDate": "2027-09-30", "nextServiceDate": "2027-01-20", "units": [{"name": "RO & Demin Water Plant #1", "status": "Normal", "lastUpdate": "2026-12-16", "lastServiceDate": "2026-10-20", "serviceCycleMonths": 3, "proposalNo": "", "proposalTitle": "", "serviceReport": "TDS output < 10 ppm, pH sesuai standar air umpan boiler.", "recommendation": "Siapkan stok cartridge filter 5 micron untuk siklus berikutnya.", "scope": "Backwash sand/carbon filter, CIP membrane RO, kalibrasi TDS & pH meter.", "approvals": [false, false, false, false, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-WTP-01", "capacity": "5 m³/jam", "proposalCost": 0, "progressStage": "", "progressNote": ""}]}, {"id": "lvmdp", "shortName": "LVMDP", "category": "LVMDP, Cubicle 20kV & Genset", "acquisitionYear": "2016", "vendor": "PT Schneider Electric Service", "startDate": "2026-11-01", "endDate": "2027-10-31", "nextServiceDate": "2026-12-30", "units": [{"name": "Panel LVMDP & Trafo #1", "status": "Trouble", "lastUpdate": "2026-12-14", "lastServiceDate": "2026-06-30", "serviceCycleMonths": 6, "proposalNo": "PROP/ICBP-FID/UTL/2026/038", "proposalTitle": "Perbaikan Plafon GRC & Penambahan Exhaust Fan Ruang Panel LVMDP", "serviceReport": "Thermography busbar aman, namun suhu ruang panel tinggi dan plafon berlubang rawan tetesan air.", "recommendation": "Ganti plafon dengan GRC tahan panas & pasang exhaust fan industrial.", "scope": "Thermography panel, uji DGA oli trafo, uji tahanan isolasi/kontak, pembersihan cubicle 20 kV.", "approvals": [true, true, true, true, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-ELC-01", "capacity": "1.600 kVA", "proposalCost": 0, "progressStage": "On Progress Proposal", "progressNote": ""}]}, {"id": "conveyor", "shortName": "Conveyor", "category": "Conveyor & Sensor Interlock", "acquisitionYear": "2022", "vendor": "PT Otomasi Industri Mandiri", "startDate": "2026-06-01", "endDate": "2027-05-30", "nextServiceDate": "2027-02-10", "units": [{"name": "Conveyor Line Finished Goods", "status": "Normal", "lastUpdate": "2026-12-12", "lastServiceDate": "2026-11-10", "serviceCycleMonths": 3, "proposalNo": "", "proposalTitle": "", "serviceReport": "37 sensor Autonics terkalibrasi, interlock motor trip bekerja baik.", "recommendation": "Cek alignment bracket sensor setiap 2 minggu.", "scope": "Kalibrasi sensor ultrasonik/photoelectric, cek program PLC Mitsubishi & HMI, inspeksi motor gearbox.", "approvals": [false, false, false, false, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-CNV-01", "capacity": "37 Sensor / 5 Line", "proposalCost": 0, "progressStage": "", "progressNote": ""}]}, {"id": "forklift", "shortName": "Forklift", "category": "Forklift & Material Handling", "acquisitionYear": "2020", "vendor": "PT Traktor Nusantara", "startDate": "2026-03-01", "endDate": "2027-02-28", "nextServiceDate": "2027-01-05", "units": [{"name": "Forklift Elektrik #1–#3", "status": "Normal", "lastUpdate": "2026-12-17", "lastServiceDate": "2026-10-05", "serviceCycleMonths": 3, "proposalNo": "", "proposalTitle": "Perpanjangan Kontrak Service Forklift 2027", "serviceReport": "Rem & sistem hidrolik aman, kapasitas baterai 88%.", "recommendation": "Review harga perpanjangan kontrak tahunan.", "scope": "PM berkala 3 bulanan, cek baterai & charger, uji sistem hidrolik, rem & rantai mast.", "approvals": [false, false, false, false, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-FRK-01/03", "capacity": "2.5 Ton", "proposalCost": 0, "progressStage": "Waiting QUO", "progressNote": ""}]}, {"id": "gantry", "shortName": "Gantry", "category": "Finished Goods Gantry Robot", "acquisitionYear": "2023", "vendor": "PT Kuka Robotics Mitra", "startDate": "2026-08-01", "endDate": "2027-07-31", "nextServiceDate": "2027-02-01", "units": [{"name": "Servo Drive Delta ASD-A2-4543-E (2 Unit)", "status": "Trouble", "lastUpdate": "2026-12-14", "lastServiceDate": "2026-08-01", "serviceCycleMonths": 6, "proposalNo": "PROP/ICBP-FID/UTL/2026/044", "proposalTitle": "Perbaikan 2 Unit Servo Drive Gantry Sortir Karton", "serviceReport": "Ditemukan alarm error intermittent pada driver gantry sortir karton bumbu & minyak.", "recommendation": "Kirim perbaikan servo drive ke vendor resmi & backup parameter.", "scope": "PM linear rail, greasing, backup parameter servo & kalibrasi posisi picker.", "approvals": [true, true, false, false, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-GNT-01", "capacity": "4.5 kW", "proposalCost": 0, "progressStage": "On Progress Proposal", "progressNote": ""}]}, {"id": "hydrant", "shortName": "Hydrant", "category": "Fire Hydrant & Alarm System", "acquisitionYear": "2016", "vendor": "PT Proteksi Jaya Abadi", "startDate": "2026-12-01", "endDate": "2027-11-30", "nextServiceDate": "2027-03-01", "units": [{"name": "Jockey, Electric & Diesel Fire Pump", "status": "Normal", "lastUpdate": "2026-12-01", "lastServiceDate": "2026-12-01", "serviceCycleMonths": 3, "proposalNo": "", "proposalTitle": "", "serviceReport": "Tekanan jaringan hydrant stabil 7.5 bar, auto-start jockey pump normal.", "recommendation": "Lanjutkan weekly test running diesel pump.", "scope": "Inspeksi panel hydrant, uji tekanan, pengecekan selang, nozzle & detector alarm.", "approvals": [false, false, false, false, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-HYD-01", "capacity": "500 GPM", "proposalCost": 0, "progressStage": "", "progressNote": ""}]}, {"id": "acsplit", "shortName": "AC Split", "category": "AC Ruangan & Workshop", "acquisitionYear": "2019", "vendor": "PT Sejuk Mandiri Teknik", "startDate": "2026-01-01", "endDate": "2027-12-31", "nextServiceDate": "2027-01-12", "units": [{"name": "AC Laboratorium (8 Unit)", "status": "Trouble", "lastUpdate": "2026-12-14", "lastServiceDate": "2026-10-12", "serviceCycleMonths": 3, "proposalNo": "PROP/ICBP-FID/UTL/2026/045", "proposalTitle": "Penggantian 8 Unit AC Laboratorium (Ruang Patogen, Preparasi, dll.)", "serviceReport": "Usia unit lama, performa kompresor menurun, cover keropos & sering bocor air.", "recommendation": "Penggantian menyeluruh 8 unit AC baru.", "scope": "Cuci AC berkala, cek tekanan freon, pembersihan drainase & pengecekan kelistrikan indoor/outdoor.", "approvals": [true, true, true, false, false, false, false, false, false, false, false], "attachments": [], "assetCode": "AST-UTL-ACS-01/08", "capacity": "1–2 PK / unit", "proposalCost": 0, "progressStage": "On Progress Proposal", "progressNote": ""}]}], "tasks": [{"id": "PM-101", "title": "Inspeksi Refractory Chamber & Steam Trap Line 1–5", "category": "Boiler & Steam System", "pic": "Pak Didik", "dueDate": "28 Des", "priority": "Tinggi", "status": "In Progress"}, {"id": "PM-102", "title": "Penggantian Filter Element & Oil Separator Compressor #1", "category": "Air Compressor & Dryer", "pic": "Operator Shift 1", "dueDate": "24 Des", "priority": "Tinggi", "status": "Open"}, {"id": "PM-103", "title": "Thermography Busbar LVMDP & Pengecekan Exhaust Fan", "category": "LVMDP, Cubicle 20kV & Genset", "pic": "Pak Mahrus Ivan", "dueDate": "30 Des", "priority": "Sedang", "status": "Open"}, {"id": "PM-104", "title": "Kalibrasi 37 Sensor Autonics BR100 Conveyor Cascaded Stop", "category": "Conveyor & Sensor Interlock", "pic": "Teknisi Otomasi", "dueDate": "29 Des", "priority": "Sedang", "status": "In Progress"}], "equipment": [{"name": "Steam Boiler Package #1 & #2", "area": "Utility House", "units": 2, "readiness": 97.5, "status": "Normal Operasi"}, {"name": "Screw Air Compressor 75 kW", "area": "Compressor Room", "units": 4, "readiness": 95.0, "status": "Standby Ready"}, {"name": "Water Cooled Chiller & AHU", "area": "Blending & Packing", "units": 6, "readiness": 96.8, "status": "Normal Operasi"}, {"name": "LVMDP & Cubicle 20 kV", "area": "Gardu Induk Pabrik", "units": 8, "readiness": 98.2, "status": "Suhu Busbar Normal"}, {"name": "Line Conveyor & Gantry Robot", "area": "Packing Hall", "units": 12, "readiness": 94.5, "status": "Interlock Aktif"}, {"name": "RO & Demin Water Plant", "area": "WTP Area", "units": 3, "readiness": 96.4, "status": "TDS < 10 ppm"}], "team": [{"name": "Muriawan", "role": "Approval #1 — Manager Teknik", "dept": "Plant Purwakarta"}, {"name": "Angelinda", "role": "Approval #2 — Manager Accounting", "dept": "Plant Purwakarta"}, {"name": "Heru", "role": "Approval #3 — Manager Factory", "dept": "Plant Purwakarta"}, {"name": "Prio", "role": "Approval #4 — Manager Teknik HO", "dept": "Head Office"}, {"name": "Marini", "role": "Approval #5 — Manager Manufacturing HO", "dept": "Head Office"}, {"name": "Gunawan", "role": "Approval #6 — Manager Accounting HO", "dept": "Head Office"}, {"name": "Suzi Indriani", "role": "Approval #7 — Wakadiv", "dept": "Divisi FID"}, {"name": "Sulianto", "role": "Approval #8 — Kadiv", "dept": "Divisi FID"}, {"name": "Bakrie", "role": "Approval #9 — SPV Accounting HO", "dept": "Head Office"}, {"name": "Board of Director", "role": "Approval #10 — BOD", "dept": "Board of Director"}, {"name": "Done", "role": "Approval #11 — Selesai / Final", "dept": "Status Akhir"}], "activities": [{"title": "Proposal Boiler #1 diupdate", "detail": "Approval sampai Heru (Manager Factory)", "time": "22 Des"}, {"title": "Jadwal Kompresor terlewat", "detail": "Kedatangan service lewat dari 19 Des 2026", "time": "20 Des"}, {"title": "Proposal AC Lab 8 Unit", "detail": "Menunggu review Manager Teknik HO", "time": "14 Des"}, {"title": "Validasi JSA & LOTO Panel LVMDP", "detail": "Ventilasi ruang panel ditingkatkan", "time": "14 Des"}]};
+const STORAGE_KEY = 'monitor_teknik_icbp_v10';
 const THEME_KEY = 'monitor_teknik_icbp_theme';
 const AUTH_KEY = 'monitor_teknik_icbp_auth';
 const PDF_DB_NAME = 'icbp_pdf_attachments_db';
@@ -1234,6 +1234,30 @@ function bindControls() {
   if (impExcel1) impExcel1.addEventListener('change', handleExcelProposalImport);
   const impExcel2 = document.getElementById('inputImportExcelHeader');
   if (impExcel2) impExcel2.addEventListener('change', handleExcelProposalImport);
+  const expOpen1 = document.getElementById('btnOpenExportModal');
+  if (expOpen1) expOpen1.addEventListener('click', openExportModal);
+  const expOpen2 = document.getElementById('btnOpenExportModalHeader');
+  if (expOpen2) expOpen2.addEventListener('click', openExportModal);
+  const expClose = document.getElementById('exportModalClose');
+  if (expClose) expClose.addEventListener('click', closeExportModal);
+  const expAll = document.getElementById('btnExportSelectAll');
+  if (expAll) expAll.addEventListener('click', () => {
+    document.querySelectorAll('.export-contract-cb').forEach(cb => cb.checked = true);
+    updateExportSelectedCount();
+  });
+  const expNone = document.getElementById('btnExportClearAll');
+  if (expNone) expNone.addEventListener('click', () => {
+    document.querySelectorAll('.export-contract-cb').forEach(cb => cb.checked = false);
+    updateExportSelectedCount();
+  });
+  const expConfirm = document.getElementById('btnExportConfirmExcel');
+  if (expConfirm) expConfirm.addEventListener('click', () => exportSelectedContractsToExcel(false));
+  const expTpl = document.getElementById('btnExportDownloadTemplate');
+  if (expTpl) expTpl.addEventListener('click', () => exportSelectedContractsToExcel(true));
+  const bulkImp1 = document.getElementById('inputImportBulkExcel');
+  if (bulkImp1) bulkImp1.addEventListener('change', handleBulkExcelImport);
+  const bulkImp2 = document.getElementById('inputImportBulkExcelHeader');
+  if (bulkImp2) bulkImp2.addEventListener('change', handleBulkExcelImport);
   document.getElementById('pdfModalClose').addEventListener('click', () => {
     document.getElementById('pdfModalBackdrop').classList.remove('open');
     const frame = document.getElementById('pdfPreviewFrame');
@@ -1469,6 +1493,333 @@ function handleExcelProposalImport(event) {
       );
     } catch (err) {
       showImportReportModal('Gagal Membaca File Excel', [], [`Terjadi kesalahan saat membaca file: ${err.message}`]);
+    } finally {
+      event.target.value = '';
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+
+/* ==================== v10: EXPORT SELECTIVE EXCEL & BULK IMPORT FORM ==================== */
+window.openExportModal = function() {
+  const listEl = document.getElementById('exportContractList');
+  if (!listEl) return;
+  listEl.innerHTML = appState.contracts.map(c => {
+    const unitCount = (c.units || []).length;
+    const status = getContractStatus(c.startDate, c.endDate);
+    return `
+      <label class="export-check-item">
+        <input type="checkbox" class="export-contract-cb" value="${escapeHtml(c.id)}" checked onchange="updateExportSelectedCount()" />
+        <div class="export-check-meta">
+          <strong>${escapeHtml(c.category)}</strong>
+          <span>${unitCount} unit • ${escapeHtml(status)} • ${escapeHtml(c.vendor)}</span>
+        </div>
+      </label>
+    `;
+  }).join('');
+  updateExportSelectedCount();
+  document.getElementById('exportModalBackdrop').classList.add('open');
+  lucide.createIcons();
+};
+
+window.closeExportModal = function() {
+  const el = document.getElementById('exportModalBackdrop');
+  if (el) el.classList.remove('open');
+};
+
+window.updateExportSelectedCount = function() {
+  const cbs = document.querySelectorAll('.export-contract-cb');
+  const checked = Array.from(cbs).filter(cb => cb.checked).length;
+  const el = document.getElementById('exportSelectedCount');
+  if (el) el.textContent = `${checked} dari ${cbs.length} dipilih`;
+};
+
+function getLastApprovalLabelForExport(approvals) {
+  const norm = normalizeApprovals(approvals);
+  if (norm[APPROVAL_CHAIN.length - 1]) return 'Done';
+  let last = '';
+  for (let i = 0; i < APPROVAL_CHAIN.length - 1; i++) {
+    if (norm[i]) last = APPROVAL_CHAIN[i].name;
+  }
+  return last;
+}
+
+function buildApprovalsFromLastName(rawName) {
+  const arr = APPROVAL_CHAIN.map(() => false);
+  const s = String(rawName || '').trim();
+  if (!s) return arr;
+  const res = matchApprovalStage(s);
+  if (res.idx >= 0) {
+    if (res.idx === APPROVAL_CHAIN.length - 1) {
+      for (let i = 0; i < APPROVAL_CHAIN.length; i++) arr[i] = true;
+    } else {
+      for (let i = 0; i <= res.idx; i++) arr[i] = true;
+    }
+  }
+  return arr;
+}
+
+window.exportSelectedContractsToExcel = function(isTemplateOnly = false) {
+  if (typeof XLSX === 'undefined') {
+    showToast('Library Excel (SheetJS) belum termuat. Cek koneksi internet lalu refresh.', true);
+    return;
+  }
+
+  let selectedContracts = [];
+  if (!isTemplateOnly) {
+    const selectedIds = new Set(
+      Array.from(document.querySelectorAll('.export-contract-cb:checked')).map(cb => cb.value)
+    );
+    if (selectedIds.size === 0) {
+      showToast('Pilih minimal 1 kontrak service untuk di-export.', true);
+      return;
+    }
+    selectedContracts = appState.contracts.filter(c => selectedIds.has(c.id));
+  }
+
+  const wb = XLSX.utils.book_new();
+
+  // Sheet 1: Kontrak Service
+  const kHeaders = [
+    'ID Kontrak', 'Kategori Utility', 'Nama Singkat', 'Tahun Akuisisi',
+    'Vendor / Kontraktor', 'Awal Kontrak (YYYY-MM-DD)', 'Akhir Kontrak (YYYY-MM-DD)',
+    'Kedatangan Selanjutnya (YYYY-MM-DD)', 'Status Otomatis'
+  ];
+  const kRows = selectedContracts.map(c => ([
+    c.id, c.category, c.shortName, c.acquisitionYear || '',
+    c.vendor, c.startDate || '', c.endDate || '',
+    c.nextServiceDate || '', getContractStatus(c.startDate, c.endDate)
+  ]));
+  const wsK = XLSX.utils.aoa_to_sheet([kHeaders, ...kRows]);
+  wsK['!cols'] = [
+    { wch: 15 }, { wch: 30 }, { wch: 14 }, { wch: 14 },
+    { wch: 30 }, { wch: 22 }, { wch: 22 }, { wch: 25 }, { wch: 15 }
+  ];
+  XLSX.utils.book_append_sheet(wb, wsK, 'Kontrak Service');
+
+  // Sheet 2: Detail Unit
+  const uHeaders = [
+    'ID Kontrak', 'Nama Unit', 'Kode Asset', 'Kapasitas',
+    'Status Unit', 'Progress / Tahapan', 'Catatan Manual / Keterangan PO',
+    'Tanggal Update (YYYY-MM-DD)', 'Terakhir Service (YYYY-MM-DD)',
+    'Siklus Service (Bln)', 'Nomor Proposal', 'Judul Proposal',
+    'Biaya Proposal (Rp)', 'Approval Terakhir', 'Service Report',
+    'Rekomendasi Action', 'Scope Pekerjaan'
+  ];
+  const uRows = [];
+  selectedContracts.forEach(c => {
+    (c.units || []).forEach(u => {
+      normalizeUnitFields(u);
+      uRows.push([
+        c.id, u.name || '', u.assetCode || '', u.capacity || '',
+        u.status || 'Normal', u.progressStage || '', u.progressNote || '',
+        u.lastUpdate || '', u.lastServiceDate || '', u.serviceCycleMonths || 6,
+        u.proposalNo || '', u.proposalTitle || '', Number(u.proposalCost) || 0,
+        getLastApprovalLabelForExport(u.approvals), u.serviceReport || '',
+        u.recommendation || '', u.scope || ''
+      ]);
+    });
+  });
+  const wsU = XLSX.utils.aoa_to_sheet([uHeaders, ...uRows]);
+  wsU['!cols'] = [
+    { wch: 14 }, { wch: 28 }, { wch: 18 }, { wch: 18 },
+    { wch: 12 }, { wch: 22 }, { wch: 30 }, { wch: 18 }, { wch: 18 },
+    { wch: 14 }, { wch: 24 }, { wch: 34 }, { wch: 16 }, { wch: 18 },
+    { wch: 34 }, { wch: 30 }, { wch: 34 }
+  ];
+  XLSX.utils.book_append_sheet(wb, wsU, 'Detail Unit');
+
+  // Sheet 3: Referensi
+  const refRows = [
+    ['Status Unit', 'Progress / Tahapan', 'Approval Terakhir'],
+    ['Normal', '', ''],
+    ['Trouble', 'Waiting QUO', 'Muriawan'],
+    ['', 'On Progress Proposal', 'Angelinda'],
+    ['', 'PR - Belum Rilis', 'Heru'],
+    ['', 'PR - Sudah Rilis', 'Prio'],
+    ['', 'PR - RFQ', 'Marini'],
+    ['', 'PR - PO', 'Gunawan'],
+    ['', 'Done', 'Suzi Indriani'],
+    ['', '', 'Sulianto'],
+    ['', '', 'Bakrie'],
+    ['', '', 'Board of Director'],
+    ['', '', 'Done']
+  ];
+  const wsRef = XLSX.utils.aoa_to_sheet(refRows);
+  wsRef['!cols'] = [{ wch: 16 }, { wch: 24 }, { wch: 22 }];
+  XLSX.utils.book_append_sheet(wb, wsRef, 'Referensi');
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const fileName = isTemplateOnly
+    ? 'Template_Import_Kontrak_Service_ICBP.xlsx'
+    : `Export_Kontrak_Service_ICBP_${todayStr}.xlsx`;
+  XLSX.writeFile(wb, fileName);
+
+  if (!isTemplateOnly) {
+    logActivity('Export Excel', `${selectedContracts.length} kontrak & ${uRows.length} unit di-export`);
+    saveState();
+    renderAll(document.getElementById('globalSearch').value);
+    closeExportModal();
+  }
+  showToast(`File ${fileName} berhasil diunduh.`);
+};
+
+function handleBulkExcelImport(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (typeof XLSX === 'undefined') {
+    showImportReportModal(
+      'Library Excel (SheetJS) Belum Termuat',
+      [],
+      ['Pastikan terhubung internet agar <strong>xlsx.full.min.js</strong> termuat, lalu refresh halaman.']
+    );
+    event.target.value = '';
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = new Uint8Array(ev.target.result);
+      const wb = XLSX.read(data, { type: 'array' });
+      const kSheetName = wb.SheetNames.find(n => n.trim().toLowerCase() === 'kontrak service');
+      const uSheetName = wb.SheetNames.find(n => n.trim().toLowerCase() === 'detail unit');
+
+      if (!kSheetName && !uSheetName) {
+        showImportReportModal(
+          'Sheet Tidak Ditemukan',
+          [],
+          [
+            `Sheet terdeteksi: ${wb.SheetNames.join(', ')}.`,
+            'Gunakan template <strong>Template_Import_Kontrak_Service_ICBP.xlsx</strong> yang memiliki sheet <strong>Kontrak Service</strong> dan/atau <strong>Detail Unit</strong>.'
+          ]
+        );
+        return;
+      }
+
+      const pick = (row, ...keys) => {
+        const rowKeys = Object.keys(row);
+        for (const target of keys) {
+          const tLow = target.toLowerCase();
+          const found = rowKeys.find(rk => rk.trim().toLowerCase() === tLow || rk.trim().toLowerCase().startsWith(tLow));
+          if (found !== undefined) return row[found];
+        }
+        return '';
+      };
+
+      const successItems = [];
+      const errorItems = [];
+      const todayIso = new Date().toISOString().slice(0, 10);
+
+      // 1. Process Kontrak Service sheet
+      if (kSheetName) {
+        const kRows = XLSX.utils.sheet_to_json(wb.Sheets[kSheetName], { defval: '' });
+        let kAdded = 0, kUpdated = 0;
+        kRows.forEach((row, idx) => {
+          const id = String(pick(row, 'id kontrak')).trim();
+          const category = String(pick(row, 'kategori utility')).trim();
+          if (!id && !category) return;
+          if (!id || !category) {
+            errorItems.push(`<strong>Kontrak Baris ${idx + 2}</strong>: ID Kontrak dan Kategori Utility wajib diisi.`);
+            return;
+          }
+          const existing = appState.contracts.find(c => c.id.toLowerCase() === id.toLowerCase());
+          const payload = {
+            id,
+            category,
+            shortName: String(pick(row, 'nama singkat')).trim() || category.split(' ')[0],
+            acquisitionYear: String(pick(row, 'tahun akuisisi')).trim(),
+            vendor: String(pick(row, 'vendor')).trim(),
+            startDate: String(pick(row, 'awal kontrak')).trim(),
+            endDate: String(pick(row, 'akhir kontrak')).trim(),
+            nextServiceDate: String(pick(row, 'kedatangan selanjutnya')).trim()
+          };
+          if (existing) {
+            Object.assign(existing, payload);
+            kUpdated++;
+          } else {
+            appState.contracts.push({ ...payload, units: [] });
+            kAdded++;
+          }
+        });
+        if (kAdded || kUpdated) {
+          successItems.push(`<strong>Sheet Kontrak Service</strong>: ${kAdded} ditambahkan, ${kUpdated} diperbarui.`);
+        }
+      }
+
+      // 2. Process Detail Unit sheet
+      if (uSheetName) {
+        const uRows = XLSX.utils.sheet_to_json(wb.Sheets[uSheetName], { defval: '' });
+        let uAdded = 0, uUpdated = 0;
+        uRows.forEach((row, idx) => {
+          const cid = String(pick(row, 'id kontrak')).trim();
+          const name = String(pick(row, 'nama unit')).trim();
+          if (!cid && !name) return;
+          if (!cid || !name) {
+            errorItems.push(`<strong>Unit Baris ${idx + 2}</strong>: ID Kontrak dan Nama Unit wajib diisi.`);
+            return;
+          }
+          const contract = appState.contracts.find(c => c.id.toLowerCase() === cid.toLowerCase());
+          if (!contract) {
+            errorItems.push(`<strong>Unit Baris ${idx + 2}</strong> (${name}): ID Kontrak "${cid}" belum ada di daftar kontrak.`);
+            return;
+          }
+          if (!Array.isArray(contract.units)) contract.units = [];
+          const existingUnit = contract.units.find(u => u.name.trim().toLowerCase() === name.toLowerCase());
+          const rawStatus = String(pick(row, 'status unit')).trim();
+          const cleanStatus = rawStatus.toLowerCase() === 'trouble' ? 'Trouble' : 'Normal';
+          const costRaw = String(pick(row, 'biaya proposal')).replace(/[^0-9.-]/g, '');
+          const costNum = costRaw === '' ? 0 : (Number(costRaw) || 0);
+          const rawCycle = Number(pick(row, 'siklus service'));
+          const rawApproval = String(pick(row, 'approval terakhir')).trim();
+
+          const uPayload = {
+            name,
+            assetCode: String(pick(row, 'kode asset')).trim(),
+            capacity: String(pick(row, 'kapasitas')).trim(),
+            status: cleanStatus,
+            progressStage: String(pick(row, 'progress')).trim(),
+            progressNote: String(pick(row, 'catatan manual')).trim(),
+            lastUpdate: String(pick(row, 'tanggal update')).trim() || todayIso,
+            lastServiceDate: String(pick(row, 'terakhir service')).trim(),
+            serviceCycleMonths: rawCycle > 0 ? rawCycle : 6,
+            proposalNo: String(pick(row, 'nomor proposal')).trim(),
+            proposalTitle: String(pick(row, 'judul proposal')).trim(),
+            proposalCost: costNum,
+            serviceReport: String(pick(row, 'service report')).trim(),
+            recommendation: String(pick(row, 'rekomendasi action')).trim(),
+            scope: String(pick(row, 'scope pekerjaan')).trim(),
+            approvals: rawApproval ? buildApprovalsFromLastName(rawApproval) : (existingUnit ? existingUnit.approvals : APPROVAL_CHAIN.map(() => false)),
+            attachments: existingUnit ? (existingUnit.attachments || []) : []
+          };
+
+          if (existingUnit) {
+            Object.assign(existingUnit, uPayload);
+            uUpdated++;
+          } else {
+            contract.units.push(uPayload);
+            uAdded++;
+          }
+        });
+        if (uAdded || uUpdated) {
+          successItems.push(`<strong>Sheet Detail Unit</strong>: ${uAdded} ditambahkan, ${uUpdated} diperbarui.`);
+        }
+      }
+
+      if (successItems.length > 0) {
+        logActivity('Import Form Excel', `Bulk import berhasil (${successItems.length} sheet diproses)`);
+        saveState();
+        renderAll(document.getElementById('globalSearch').value);
+      }
+
+      showImportReportModal(
+        errorItems.length === 0 ? 'Import Form Excel Berhasil!' : 'Import Form Excel Selesai dengan Catatan',
+        successItems,
+        errorItems
+      );
+    } catch (err) {
+      showImportReportModal('Gagal Membaca File Excel', [], [`Error: ${err.message}`]);
     } finally {
       event.target.value = '';
     }
