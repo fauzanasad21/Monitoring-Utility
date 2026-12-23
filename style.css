@@ -654,3 +654,21 @@ body {
 .import-toast.err {
   border-color: var(--pink);
 }
+
+/* ==================== v9: STATUS UNIT, PROCUREMENT & MANUAL NOTE ==================== */
+.note-box {
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px dashed rgba(245, 158, 11, 0.45);
+  border-radius: 9px;
+  padding: 8px 11px;
+  font-size: 0.74rem;
+  color: var(--text-main);
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  line-height: 1.4;
+}
+.note-box strong {
+  color: var(--amber);
+  white-space: nowrap;
+}
