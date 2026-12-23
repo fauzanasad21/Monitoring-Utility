@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=9" />
+  <link rel="stylesheet" href="style.css?v=10" />
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -125,7 +125,7 @@
           </div>
           <div>
             <h1 class="brand-title">MONITOR TEKNIK ICBP</h1>
-            <p class="brand-subtitle">PT Indofood CBP Sukses Makmur Tbk • FID Purwakarta <span class="pill pill-emerald" style="margin-left:6px;font-size:0.62rem;">v9.0</span></p>
+            <p class="brand-subtitle">PT Indofood CBP Sukses Makmur Tbk • FID Purwakarta <span class="pill pill-emerald" style="margin-left:6px;font-size:0.62rem;">v10.0</span></p>
           </div>
         </div>
 
@@ -191,6 +191,15 @@
           </button>
 
           <div class="nav-label">DATA & EKSPOR</div>
+          <button class="nav-item" id="btnOpenExportModal">
+            <i data-lucide="file-down"></i>
+            <span>Export Excel (.xlsx)</span>
+          </button>
+          <label class="nav-item" style="cursor:pointer;">
+            <i data-lucide="upload-cloud"></i>
+            <span>Import Form Excel</span>
+            <input type="file" id="inputImportBulkExcel" accept=".xlsx,.xls" hidden />
+          </label>
           <button class="nav-item" id="btnExportCsv">
             <i data-lucide="download"></i>
             <span>Ekspor CSV</span>
@@ -473,8 +482,15 @@
                   <option value="Aktif">Aktif</option>
                   <option value="Non-Aktif">Non-Aktif</option>
                 </select>
+                <button type="button" class="btn-secondary" id="btnOpenExportModalHeader" style="white-space:nowrap;">
+                  <i data-lucide="file-down" style="width:14px;height:14px;"></i> Export Excel
+                </button>
                 <label class="btn-secondary" style="cursor:pointer;white-space:nowrap;">
-                  <i data-lucide="file-spreadsheet" style="width:14px;height:14px;"></i> Import Excel Proposal
+                  <i data-lucide="upload-cloud" style="width:14px;height:14px;"></i> Import Form Excel
+                  <input type="file" id="inputImportBulkExcelHeader" accept=".xlsx,.xls" hidden />
+                </label>
+                <label class="btn-secondary" style="cursor:pointer;white-space:nowrap;">
+                  <i data-lucide="file-spreadsheet" style="width:14px;height:14px;"></i> Import Proposal
                   <input type="file" id="inputImportExcelHeader" accept=".xlsx,.xls" hidden />
                 </label>
                 <button class="btn-primary" id="btnOpenModalContract">+ Tambah Kontrak</button>
@@ -622,6 +638,37 @@
     </div>
   </div>
 
-  <script src="app.js?v=9"></script>
+
+  <!-- MODAL EXPORT EXCEL PILIHAN KONTRAK -->
+  <div class="modal-backdrop" id="exportModalBackdrop">
+    <div class="modal-card modal-export">
+      <div class="modal-header">
+        <div>
+          <h3>Export Kontrak Service ke Excel (.xlsx)</h3>
+          <p style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">Pilih kontrak yang ingin ditarik. File Excel otomatis berisi 2 sheet rapi: <strong>Kontrak Service</strong> &amp; <strong>Detail Unit</strong>.</p>
+        </div>
+        <button type="button" id="exportModalClose"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn-secondary" id="btnExportSelectAll">Pilih Semua</button>
+            <button type="button" class="btn-secondary" id="btnExportClearAll">Kosongkan</button>
+          </div>
+          <span id="exportSelectedCount" style="font-size:0.75rem;color:var(--cyan);font-weight:700;">0 dipilih</span>
+        </div>
+        <div id="exportContractList" class="export-contract-grid"></div>
+        <div class="modal-actions" style="margin-top:14px;">
+          <button type="button" class="btn-secondary" id="btnExportDownloadTemplate">Download Template Kosong</button>
+          <button type="button" class="btn-primary" id="btnExportConfirmExcel">
+            <i data-lucide="file-down" style="width:14px;height:14px;vertical-align:middle;margin-right:4px;"></i>
+            Download Excel (.xlsx)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=10"></script>
 </body>
 </html>
