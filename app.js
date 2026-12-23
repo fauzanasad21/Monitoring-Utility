@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'monitor_teknik_icbp_v6';
+const STORAGE_KEY = 'monitor_teknik_icbp_v7';
 const THEME_KEY = 'monitor_teknik_icbp_theme';
 const AUTH_KEY = 'monitor_teknik_icbp_auth';
 const PDF_DB_NAME = 'icbp_pdf_attachments_db';
@@ -1057,7 +1057,8 @@ function bindControls() {
   document.getElementById('inputImportCsv').addEventListener('change', e => {
     const file = e.target.files[0];
     if (!file) return;
-    const reader = new FileReader();
+    showToast(`Membaca file: ${file.name}...`);
+  const reader = new FileReader();
     reader.onload = ev => {
       const lines = ev.target.result.trim().split('\n').slice(1);
       lines.forEach(line => {
@@ -1138,6 +1139,20 @@ function bindControls() {
 
 
 /* ==================== EXCEL IMPORT: PROGRESS PROPOSAL ==================== */
+function showToast(msg, isError = false) {
+  let el = document.getElementById('appImportToast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'appImportToast';
+    document.body.appendChild(el);
+  }
+  el.className = 'import-toast' + (isError ? ' err' : '');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 4500);
+}
+
 function matchApprovalStage(rawValue) {
   const s = String(rawValue || '').trim().toLowerCase();
   if (!s) return { idx: -1, error: 'Kolom Approval kosong' };
@@ -1235,7 +1250,14 @@ function handleExcelProposalImport(event) {
   const file = event.target.files[0];
   if (!file) return;
   if (typeof XLSX === 'undefined') {
-    alert('Library pembaca Excel (SheetJS) belum termuat. Pastikan terhubung ke internet lalu refresh halaman.');
+    showImportReportModal(
+      'Library Excel (SheetJS) Belum Termuat',
+      [],
+      [
+        'Pastikan perangkat terhubung ke internet agar <strong>xlsx.full.min.js</strong> dapat dimuat, lalu tekan <strong>Ctrl + Shift + R</strong> untuk refresh halaman.'
+      ]
+    );
+    showToast('Gagal memuat library Excel (SheetJS).', true);
     event.target.value = '';
     return;
   }
