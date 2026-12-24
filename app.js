@@ -421,6 +421,7 @@ function renderAll(searchQuery = '') {
   renderTasksTable(q);
   renderEquipmentGrid(q);
   renderTeamGrid(q);
+  renderMomView(q);
   renderCharts();
   lucide.createIcons();
 }
@@ -1422,6 +1423,31 @@ function bindControls() {
   if (dlBulkTpl) dlBulkTpl.addEventListener('click', () => exportSelectedContractsToExcel(true));
   const bulkImp1 = document.getElementById('inputImportBulkExcel');
   if (bulkImp1) bulkImp1.addEventListener('change', handleBulkExcelImport);
+  const momStatusFilter = document.getElementById('filterMomStatus');
+  if (momStatusFilter) momStatusFilter.addEventListener('change', () => renderMomView(document.getElementById('globalSearch').value.trim().toLowerCase()));
+  const btnAddMom = document.getElementById('btnAddMomPoint');
+  if (btnAddMom) btnAddMom.addEventListener('click', () => openMomPointModal(activeMomCategoryId, null));
+  const btnOpenMomExp = document.getElementById('btnOpenMomExportModal');
+  if (btnOpenMomExp) btnOpenMomExp.addEventListener('click', openMomExportModal);
+  const momExpClose = document.getElementById('momExportModalClose');
+  if (momExpClose) momExpClose.addEventListener('click', closeMomExportModal);
+  const momExpAll = document.getElementById('btnMomExportSelectAll');
+  if (momExpAll) momExpAll.addEventListener('click', () => {
+    document.querySelectorAll('.mom-export-cb').forEach(cb => cb.checked = true);
+    updateMomExportSelectedCount();
+  });
+  const momExpActive = document.getElementById('btnMomExportActiveOnly');
+  if (momExpActive) momExpActive.addEventListener('click', () => {
+    document.querySelectorAll('.mom-export-cb').forEach(cb => cb.checked = (cb.value === activeMomCategoryId));
+    updateMomExportSelectedCount();
+  });
+  const momExpNone = document.getElementById('btnMomExportClearAll');
+  if (momExpNone) momExpNone.addEventListener('click', () => {
+    document.querySelectorAll('.mom-export-cb').forEach(cb => cb.checked = false);
+    updateMomExportSelectedCount();
+  });
+  const momExpConfirm = document.getElementById('btnMomExportConfirm');
+  if (momExpConfirm) momExpConfirm.addEventListener('click', exportMomToExcel);
   document.getElementById('pdfModalClose').addEventListener('click', () => {
     document.getElementById('pdfModalBackdrop').classList.remove('open');
     const frame = document.getElementById('pdfPreviewFrame');
@@ -2072,5 +2098,415 @@ function handleBulkExcelImport(event) {
   };
   reader.readAsArrayBuffer(file);
 }
+
+
+/* ==================== MINUTES OF MEETING (MoM) MODULE ==================== */
+const MOM_CATEGORIES = [
+  { id: 'bumbu', name: 'MoM Bumbu' },
+  { id: 'minyak', name: 'MoM Minyak' },
+  { id: 'teknik', name: 'MoM Teknik' },
+  { id: 'weekly_bp', name: 'MoM weekly BP' },
+  { id: 'monthly_bp', name: 'MoM monthly BP' },
+  { id: '4_pabrik', name: 'MoM 4 Pabrik' },
+  { id: 'purchasing', name: 'MoM Purchasing' },
+  { id: 'sparepart', name: 'MoM Sparepart' }
+];
+
+let activeMomCategoryId = 'bumbu';
+
+function ensureMomState() {
+  if (!appState) return;
+  if (!appState.mom || typeof appState.mom !== 'object' || Array.isArray(appState.mom)) {
+    appState.mom = {};
+  }
+  MOM_CATEGORIES.forEach(cat => {
+    if (!Array.isArray(appState.mom[cat.id])) {
+      appState.mom[cat.id] = [];
+    }
+  });
+}
+
+function getMomCategoryObj(catId) {
+  return MOM_CATEGORIES.find(c => c.id === catId) || MOM_CATEGORIES[0];
+}
+
+window.selectMomCategory = function(catId) {
+  activeMomCategoryId = catId;
+  renderMomView(document.getElementById('globalSearch').value.trim().toLowerCase());
+  lucide.createIcons();
+};
+
+function renderMomView(q = '') {
+  const tabsEl = document.getElementById('momTabs');
+  const summaryEl = document.getElementById('momSummaryBar');
+  const tbodyEl = document.getElementById('momTableBody');
+  if (!tabsEl || !summaryEl || !tbodyEl) return;
+
+  ensureMomState();
+
+  // Render 8 category tabs
+  tabsEl.innerHTML = MOM_CATEGORIES.map(cat => {
+    const items = appState.mom[cat.id] || [];
+    const openCount = items.filter(it => (it.status || 'Open') !== 'Closed').length;
+    const isActive = cat.id === activeMomCategoryId;
+    return `
+      <button type="button" class="mom-tab ${isActive ? 'active' : ''}" role="tab" aria-selected="${isActive ? 'true' : 'false'}" onclick="selectMomCategory('${cat.id}')">
+        <span>${escapeHtml(cat.name)}</span>
+        <span class="mom-tab-badge ${openCount === 0 ? 'zero' : ''}" title="${openCount} poin Open">${openCount}</span>
+      </button>
+    `;
+  }).join('');
+
+  const activeCat = getMomCategoryObj(activeMomCategoryId);
+  const allItems = appState.mom[activeCat.id] || [];
+  const totalCount = allItems.length;
+  const openTotal = allItems.filter(it => (it.status || 'Open') !== 'Closed').length;
+  const closedTotal = totalCount - openTotal;
+
+  summaryEl.innerHTML = `
+    <div class="mom-summary-title">
+      <i data-lucide="folder-open" style="width:16px;height:16px;color:var(--cyan);"></i>
+      <span>${escapeHtml(activeCat.name)}</span>
+    </div>
+    <div class="mom-summary-stats">
+      <span class="pill pill-blue">Total: ${totalCount}</span>
+      <span class="pill pill-amber">Open: ${openTotal}</span>
+      <span class="pill pill-emerald">Closed: ${closedTotal}</span>
+    </div>
+  `;
+
+  const statusFilterEl = document.getElementById('filterMomStatus');
+  const statusFilter = statusFilterEl ? statusFilterEl.value : 'ALL';
+
+  const filtered = allItems.filter(it => {
+    const st = (it.status || 'Open') === 'Closed' ? 'Closed' : 'Open';
+    const matchStatus = statusFilter === 'ALL' || st === statusFilter;
+    const matchQuery = !q || `${it.topic || ''} ${it.pic || ''} ${it.note || ''} ${activeCat.name}`.toLowerCase().includes(q);
+    return matchStatus && matchQuery;
+  });
+
+  if (filtered.length === 0) {
+    const emptyMsg = totalCount === 0
+      ? `Belum ada poin pada <strong>${escapeHtml(activeCat.name)}</strong>.`
+      : 'Tidak ada poin yang sesuai dengan filter / pencarian saat ini.';
+    tbodyEl.innerHTML = `
+      <tr>
+        <td colspan="5" class="mom-empty-state">
+          <strong>${emptyMsg}</strong>
+          <span style="font-size:0.76rem;">Klik tombol <strong>+ Tambah Poin</strong> di kanan atas untuk mulai mencatat hasil rapat.</span>
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbodyEl.innerHTML = filtered.map((it, idx) => {
+    const isClosed = (it.status || 'Open') === 'Closed';
+    const statusPill = isClosed
+      ? '<span class="pill pill-emerald">Closed</span>'
+      : '<span class="pill pill-amber">Open</span>';
+    const metaParts = [];
+    if (it.note) metaParts.push(escapeHtml(it.note));
+    if (it.updatedAt) metaParts.push(`Update: ${formatIndoDate(it.updatedAt)}`);
+    if (isClosed && it.closedAt) metaParts.push(`Selesai: ${formatIndoDate(it.closedAt)}`);
+
+    return `
+      <tr class="${isClosed ? 'mom-row-closed' : ''}">
+        <td style="text-align:center;font-weight:700;">${idx + 1}</td>
+        <td>
+          <div class="mom-topic-text">${escapeHtml(it.topic || '-')}</div>
+          ${metaParts.length ? `<div class="mom-topic-meta">${metaParts.join(' • ')}</div>` : ''}
+        </td>
+        <td><strong>${escapeHtml(it.pic || '-')}</strong></td>
+        <td>${statusPill}</td>
+        <td>
+          <div class="mom-actions-cell">
+            <button type="button" class="btn-mom-close ${isClosed ? 'reopen' : ''}" onclick="toggleMomStatus('${activeCat.id}', '${escapeHtml(it.id)}')" title="${isClosed ? 'Buka kembali poin ini' : 'Tandai selesai / solved'}">
+              <i data-lucide="${isClosed ? 'rotate-ccw' : 'check-circle-2'}" style="width:13px;height:13px;"></i>
+              <span>${isClosed ? 'Re-open' : 'Close'}</span>
+            </button>
+            <button type="button" class="btn-icon-sm" title="Edit / Update Poin" onclick="openMomPointModal('${activeCat.id}', '${escapeHtml(it.id)}')">
+              <i data-lucide="pencil"></i>
+            </button>
+            <button type="button" class="btn-icon-sm" title="Hapus Poin" onclick="deleteMomPoint('${activeCat.id}', '${escapeHtml(it.id)}')">
+              <i data-lucide="trash-2"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+window.openMomPointModal = function(categoryId, itemId = null) {
+  ensureMomState();
+  const cat = getMomCategoryObj(categoryId || activeMomCategoryId);
+  const list = appState.mom[cat.id] || [];
+  const existing = itemId ? list.find(x => x.id === itemId) : null;
+  const todayIso = new Date().toISOString().slice(0, 10);
+
+  document.getElementById('modalTitle').textContent = existing
+    ? `Edit Poin — ${cat.name}`
+    : `Tambah Poin Baru — ${cat.name}`;
+
+  const form = document.getElementById('modalForm');
+  form.innerHTML = `
+    <div class="form-grid-2">
+      <label style="grid-column: 1 / -1;">Kategori MoM
+        <select name="categoryId" ${existing ? 'disabled' : ''}>
+          ${MOM_CATEGORIES.map(c => `<option value="${c.id}" ${c.id === cat.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+        </select>
+      </label>
+      <label style="grid-column: 1 / -1;">Topik / Pembahasan
+        <textarea name="topic" required placeholder="Contoh: Tindak lanjut tekanan angin line Bumbu yang drop di bawah 4 bar">${existing ? escapeHtml(existing.topic || '') : ''}</textarea>
+      </label>
+      <label>PIC
+        <input name="pic" required value="${existing ? escapeHtml(existing.pic || '') : ''}" placeholder="Contoh: Pak Salman / Fauzan" />
+      </label>
+      <label>Status
+        <select name="status">
+          <option value="Open" ${(existing?.status || 'Open') !== 'Closed' ? 'selected' : ''}>Open</option>
+          <option value="Closed" ${existing?.status === 'Closed' ? 'selected' : ''}>Closed (Solved)</option>
+        </select>
+      </label>
+      <label style="grid-column: 1 / -1;">Catatan / Update Singkat <span style="font-weight:400;color:var(--text-muted);">(opsional)</span>
+        <input name="note" value="${existing ? escapeHtml(existing.note || '') : ''}" placeholder="Contoh: Menunggu jadwal shutdown Sabtu / PO sudah rilis" />
+      </label>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" onclick="closeModal()">Batal</button>
+      <button type="submit" class="btn-primary">${existing ? 'Simpan Perubahan' : 'Simpan Poin'}</button>
+    </div>
+  `;
+
+  form.onsubmit = ev => {
+    ev.preventDefault();
+    const fd = new FormData(form);
+    const targetCatId = existing ? cat.id : (fd.get('categoryId') || cat.id);
+    const targetCat = getMomCategoryObj(targetCatId);
+    const status = fd.get('status') === 'Closed' ? 'Closed' : 'Open';
+    const topic = String(fd.get('topic') || '').trim();
+    const pic = String(fd.get('pic') || '').trim();
+    const note = String(fd.get('note') || '').trim();
+
+    if (existing) {
+      existing.topic = topic;
+      existing.pic = pic;
+      existing.note = note;
+      existing.status = status;
+      existing.updatedAt = todayIso;
+      if (status === 'Closed' && !existing.closedAt) existing.closedAt = todayIso;
+      if (status === 'Open') existing.closedAt = '';
+      logActivity(`MoM diperbarui (${targetCat.name})`, `${topic.slice(0, 48)} — ${pic} [${status}]`);
+    } else {
+      const newItem = {
+        id: `mom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        topic,
+        pic,
+        note,
+        status,
+        createdAt: todayIso,
+        updatedAt: todayIso,
+        closedAt: status === 'Closed' ? todayIso : ''
+      };
+      if (!Array.isArray(appState.mom[targetCat.id])) appState.mom[targetCat.id] = [];
+      appState.mom[targetCat.id].push(newItem);
+      activeMomCategoryId = targetCat.id;
+      logActivity(`Poin MoM baru (${targetCat.name})`, `${topic.slice(0, 48)} — ${pic}`);
+    }
+
+    saveState();
+    closeModal();
+    renderAll(document.getElementById('globalSearch').value);
+    showToast(existing ? 'Poin MoM berhasil diperbarui.' : 'Poin MoM baru berhasil ditambahkan.');
+  };
+
+  document.getElementById('modalBackdrop').classList.add('open');
+};
+
+window.toggleMomStatus = function(categoryId, itemId) {
+  ensureMomState();
+  const cat = getMomCategoryObj(categoryId);
+  const item = (appState.mom[cat.id] || []).find(x => x.id === itemId);
+  if (!item) return;
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const isNowClosed = (item.status || 'Open') !== 'Closed';
+  item.status = isNowClosed ? 'Closed' : 'Open';
+  item.updatedAt = todayIso;
+  item.closedAt = isNowClosed ? todayIso : '';
+  logActivity(
+    isNowClosed ? `MoM Closed (${cat.name})` : `MoM Re-open (${cat.name})`,
+    `${(item.topic || '').slice(0, 48)} — ${item.pic || '-'}`
+  );
+  saveState();
+  renderAll(document.getElementById('globalSearch').value);
+  showToast(isNowClosed ? 'Poin MoM ditandai Closed (Solved).' : 'Poin MoM dibuka kembali (Open).');
+};
+
+window.deleteMomPoint = function(categoryId, itemId) {
+  if (!confirm('Hapus poin MoM ini?')) return;
+  ensureMomState();
+  const cat = getMomCategoryObj(categoryId);
+  appState.mom[cat.id] = (appState.mom[cat.id] || []).filter(x => x.id !== itemId);
+  saveState();
+  renderAll(document.getElementById('globalSearch').value);
+  showToast('Poin MoM dihapus.');
+};
+
+window.openMomExportModal = function() {
+  ensureMomState();
+  const listEl = document.getElementById('momExportList');
+  if (!listEl) return;
+  listEl.innerHTML = MOM_CATEGORIES.map(cat => {
+    const items = appState.mom[cat.id] || [];
+    const openCount = items.filter(it => (it.status || 'Open') !== 'Closed').length;
+    const closedCount = items.length - openCount;
+    return `
+      <label class="export-check-item">
+        <input type="checkbox" class="mom-export-cb" value="${escapeHtml(cat.id)}" checked onchange="updateMomExportSelectedCount()" />
+        <div class="export-check-meta">
+          <strong>${escapeHtml(cat.name)}</strong>
+          <span>${items.length} poin • ${openCount} Open • ${closedCount} Closed</span>
+        </div>
+      </label>
+    `;
+  }).join('');
+  updateMomExportSelectedCount();
+  document.getElementById('momExportModalBackdrop').classList.add('open');
+  lucide.createIcons();
+};
+
+window.closeMomExportModal = function() {
+  const el = document.getElementById('momExportModalBackdrop');
+  if (el) el.classList.remove('open');
+};
+
+window.updateMomExportSelectedCount = function() {
+  const cbs = document.querySelectorAll('.mom-export-cb');
+  const checked = Array.from(cbs).filter(cb => cb.checked).length;
+  const el = document.getElementById('momExportSelectedCount');
+  if (el) el.textContent = `${checked} dari ${cbs.length} dipilih`;
+};
+
+window.exportMomToExcel = function() {
+  if (typeof XLSX === 'undefined') {
+    showToast('Library Excel (SheetJS) belum termuat. Cek koneksi internet lalu refresh.', true);
+    return;
+  }
+  ensureMomState();
+
+  const selectedIds = Array.from(document.querySelectorAll('.mom-export-cb:checked')).map(cb => cb.value);
+  if (selectedIds.length === 0) {
+    showToast('Pilih minimal 1 kategori MoM untuk di-export.', true);
+    return;
+  }
+
+  const selectedCats = MOM_CATEGORIES.filter(c => selectedIds.includes(c.id));
+  const wb = XLSX.utils.book_new();
+  const todayStr = new Date().toISOString().slice(0, 10);
+
+  // Sheet 1: Ringkasan
+  const summaryRows = [
+    ['MINUTES OF MEETING (MoM) — MONITOR TEKNIK ICBP PURWAKARTA'],
+    [`Tanggal Export: ${formatIndoDate(todayStr)}`],
+    [],
+    ['No', 'Kategori MoM', 'Total Poin', 'Open', 'Closed', 'Persentase Selesai (%)']
+  ];
+  let grandTotal = 0;
+  let grandOpen = 0;
+  let grandClosed = 0;
+  selectedCats.forEach((cat, idx) => {
+    const items = appState.mom[cat.id] || [];
+    const total = items.length;
+    const open = items.filter(it => (it.status || 'Open') !== 'Closed').length;
+    const closed = total - open;
+    const pct = total > 0 ? Math.round((closed / total) * 100) : 0;
+    grandTotal += total;
+    grandOpen += open;
+    grandClosed += closed;
+    summaryRows.push([idx + 1, cat.name, total, open, closed, pct]);
+  });
+  summaryRows.push([
+    '',
+    'TOTAL',
+    grandTotal,
+    grandOpen,
+    grandClosed,
+    grandTotal > 0 ? Math.round((grandClosed / grandTotal) * 100) : 0
+  ]);
+
+  const wsSummary = XLSX.utils.aoa_to_sheet(summaryRows);
+  wsSummary['!cols'] = [
+    { wch: 6 },
+    { wch: 24 },
+    { wch: 13 },
+    { wch: 10 },
+    { wch: 10 },
+    { wch: 24 }
+  ];
+  wsSummary['!merges'] = [
+    { s: { r: 0, c: 0 }, e: { r: 0, c: 5 } },
+    { s: { r: 1, c: 0 }, e: { r: 1, c: 5 } }
+  ];
+  XLSX.utils.book_append_sheet(wb, wsSummary, 'Ringkasan');
+
+  // One neat sheet per selected MoM category
+  selectedCats.forEach(cat => {
+    const items = appState.mom[cat.id] || [];
+    const sheetRows = [
+      [`${cat.name.toUpperCase()} — PT Indofood CBP Sukses Makmur Tbk (FID Purwakarta)`],
+      [`Export: ${formatIndoDate(todayStr)} • Total: ${items.length} poin`],
+      [],
+      ['No', 'Topik', 'PIC', 'Status', 'Catatan / Update', 'Tanggal Update', 'Tanggal Closed']
+    ];
+
+    if (items.length === 0) {
+      sheetRows.push(['-', '(Belum ada poin MoM)', '-', '-', '-', '-', '-']);
+    } else {
+      items.forEach((it, i) => {
+        const isClosed = (it.status || 'Open') === 'Closed';
+        sheetRows.push([
+          i + 1,
+          it.topic || '',
+          it.pic || '',
+          isClosed ? 'Closed' : 'Open',
+          it.note || '',
+          it.updatedAt ? formatIndoDate(it.updatedAt) : '',
+          isClosed && it.closedAt ? formatIndoDate(it.closedAt) : ''
+        ]);
+      });
+    }
+
+    const ws = XLSX.utils.aoa_to_sheet(sheetRows);
+    ws['!cols'] = [
+      { wch: 6 },
+      { wch: 46 },
+      { wch: 22 },
+      { wch: 12 },
+      { wch: 32 },
+      { wch: 16 },
+      { wch: 16 }
+    ];
+    ws['!merges'] = [
+      { s: { r: 0, c: 0 }, e: { r: 0, c: 6 } },
+      { s: { r: 1, c: 0 }, e: { r: 1, c: 6 } }
+    ];
+    ws['!autofilter'] = { ref: `A4:G${Math.max(4, sheetRows.length)}` };
+
+    // Excel sheet name limit: 31 chars, strip forbidden characters
+    const safeName = cat.name.replace(/[:\/?*\[\]]/g, '').slice(0, 31);
+    XLSX.utils.book_append_sheet(wb, ws, safeName);
+  });
+
+  const fileName = selectedCats.length === 1
+    ? `${selectedCats[0].name.replace(/\s+/g, '_')}_${todayStr}.xlsx`
+    : `Minutes_of_Meeting_ICBP_${todayStr}.xlsx`;
+  XLSX.writeFile(wb, fileName);
+
+  logActivity('Export MoM Excel', `${selectedCats.length} kategori (${grandTotal} poin) di-export`);
+  saveState();
+  closeMomExportModal();
+  showToast(`File ${fileName} berhasil diunduh.`);
+};
 
 initApp();
