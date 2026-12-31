@@ -1424,7 +1424,7 @@ function bindControls() {
   const bulkImp1 = document.getElementById('inputImportBulkExcel');
   if (bulkImp1) bulkImp1.addEventListener('change', handleBulkExcelImport);
   const momStatusFilter = document.getElementById('filterMomStatus');
-  if (momStatusFilter) momStatusFilter.addEventListener('change', () => renderMomView(document.getElementById('globalSearch').value.trim().toLowerCase()));
+  if (momStatusFilter) momStatusFilter.addEventListener('change', (e) => onMomStatusFilterChange(e.target.value));
   const btnAddMom = document.getElementById('btnAddMomPoint');
   if (btnAddMom) btnAddMom.addEventListener('click', () => openMomPointModal(activeMomCategoryId, null));
   const btnOpenMomExp = document.getElementById('btnOpenMomExportModal');
@@ -2137,6 +2137,16 @@ window.selectMomCategory = function(catId) {
   lucide.createIcons();
 };
 
+
+function onMomStatusFilterChange(statusValue) {
+  const sel = document.getElementById('filterMomStatus');
+  if (sel && sel.value !== statusValue) sel.value = statusValue;
+  const searchEl = document.getElementById('globalSearch');
+  const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+  renderMomView(q);
+}
+window.onMomStatusFilterChange = onMomStatusFilterChange;
+
 function renderMomView(q = '') {
   const tabsEl = document.getElementById('momTabs');
   const summaryEl = document.getElementById('momSummaryBar');
@@ -2164,20 +2174,16 @@ function renderMomView(q = '') {
   const openTotal = allItems.filter(it => (it.status || 'Open') !== 'Closed').length;
   const closedTotal = totalCount - openTotal;
 
-  summaryEl.innerHTML = `
-    <div class="mom-summary-title">
-      <i data-lucide="folder-open" style="width:16px;height:16px;color:var(--cyan);"></i>
-      <span>${escapeHtml(activeCat.name)}</span>
-    </div>
-    <div class="mom-summary-stats">
-      <span class="pill pill-blue">Total: ${totalCount}</span>
-      <span class="pill pill-amber">Open: ${openTotal}</span>
-      <span class="pill pill-emerald">Closed: ${closedTotal}</span>
-    </div>
-  `;
-
   const statusFilterEl = document.getElementById('filterMomStatus');
   const statusFilter = statusFilterEl ? statusFilterEl.value : 'ALL';
+
+  summaryEl.innerHTML = `
+    <div class="mom-summary-stats">
+      <button type="button" class="pill pill-blue mom-stat-btn ${statusFilter === 'ALL' ? 'active' : ''}" onclick="onMomStatusFilterChange('ALL')" title="Tampilkan semua status">Total: ${totalCount}</button>
+      <button type="button" class="pill pill-amber mom-stat-btn ${statusFilter === 'Open' ? 'active' : ''}" onclick="onMomStatusFilterChange('Open')" title="Filter hanya yang Open">Open: ${openTotal}</button>
+      <button type="button" class="pill pill-emerald mom-stat-btn ${statusFilter === 'Closed' ? 'active' : ''}" onclick="onMomStatusFilterChange('Closed')" title="Filter hanya yang Closed">Closed: ${closedTotal}</button>
+    </div>
+  `;
 
   const filtered = allItems.filter(it => {
     const st = (it.status || 'Open') === 'Closed' ? 'Closed' : 'Open';

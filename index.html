@@ -574,21 +574,27 @@
                 </button>
               </div>
             </div>
-            <div id="momTabs" class="mom-tabs" role="tablist" aria-label="Kategori MoM"></div>
-            <div id="momSummaryBar" class="mom-summary-bar"></div>
-            <div class="mom-toolbar">
-              <label class="mom-filter-label" for="filterMomStatus">Filter Status</label>
-              <select id="filterMomStatus" class="mom-status-filter">
-                <option value="ALL">Semua Status</option>
-                <option value="Open">Open</option>
-                <option value="Closed">Closed</option>
-              </select>
-            </div>
-            <div class="table-wrap">
-              <table class="data-table mom-table">
-                <thead><tr><th style="width:56px;">No</th><th>Topik / Pembahasan</th><th style="width:190px;">PIC</th><th style="width:110px;">Status</th><th style="width:190px;">Aksi</th></tr></thead>
-                <tbody id="momTableBody"></tbody>
-              </table>
+            <div class="mom-folder-wrap">
+              <div id="momTabs" class="mom-tabs" role="tablist" aria-label="Kategori MoM"></div>
+              <div class="mom-panel" id="momPanel" role="tabpanel">
+                <div class="mom-panel-topbar">
+                  <div id="momSummaryBar" class="mom-summary-bar"></div>
+                  <div class="mom-toolbar">
+                    <label class="mom-filter-label" for="filterMomStatus">Filter Status</label>
+                    <select id="filterMomStatus" class="mom-status-filter" onchange="onMomStatusFilterChange(this.value)">
+                      <option value="ALL">Semua Status</option>
+                      <option value="Open">Open</option>
+                      <option value="Closed">Closed</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table mom-table">
+                    <thead><tr><th style="width:56px;">No</th><th>Topik / Pembahasan</th><th style="width:190px;">PIC</th><th style="width:110px;">Status</th><th style="width:190px;">Aksi</th></tr></thead>
+                    <tbody id="momTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
             </div>
           </div>
         </section>
