@@ -913,3 +913,12 @@ body {
   .mom-export-select-actions { width:100%; }
   .mom-export-select-actions button { flex:1; }
 }
+
+
+/* MoM quick-entry form */
+.mom-quick-form { display: flex; flex-direction: column; gap: 12px; }
+.mom-form-category { display:flex; align-items:center; gap:8px; padding:9px 11px; border:1px solid var(--border-color); border-radius:10px; background:var(--subcard-bg); color:var(--text-muted); font-size:.78rem; }
+.mom-form-category svg { width:16px; height:16px; color:var(--cyan); flex:0 0 auto; }
+.mom-form-category strong { color:var(--text-main); }
+.mom-form-main-label textarea { min-height:88px; resize:vertical; }
+.mom-form-main-label small { display:block; margin-top:4px; color:var(--text-muted); font-size:.68rem; font-weight:400; }

@@ -2102,6 +2102,7 @@ function handleBulkExcelImport(event) {
 
 /* ==================== MINUTES OF MEETING (MoM) MODULE ==================== */
 const MOM_CATEGORIES = [
+  { id: 'utility', name: 'MoM Utility' },
   { id: 'bumbu', name: 'MoM Bumbu' },
   { id: 'minyak', name: 'MoM Minyak' },
   { id: 'teknik', name: 'MoM Teknik' },
@@ -2112,7 +2113,7 @@ const MOM_CATEGORIES = [
   { id: 'sparepart', name: 'MoM Sparepart' }
 ];
 
-let activeMomCategoryId = 'bumbu';
+let activeMomCategoryId = 'utility';
 
 function ensureMomState() {
   if (!appState) return;
@@ -2144,7 +2145,7 @@ function renderMomView(q = '') {
 
   ensureMomState();
 
-  // Render 8 category tabs
+  // Render 9 category tabs
   tabsEl.innerHTML = MOM_CATEGORIES.map(cat => {
     const items = appState.mom[cat.id] || [];
     const openCount = items.filter(it => (it.status || 'Open') !== 'Closed').length;
@@ -2247,30 +2248,29 @@ window.openMomPointModal = function(categoryId, itemId = null) {
 
   document.getElementById('modalTitle').textContent = existing
     ? `Edit Poin — ${cat.name}`
-    : `Tambah Poin Baru — ${cat.name}`;
+    : `Tambah Poin — ${cat.name}`;
 
   const form = document.getElementById('modalForm');
   form.innerHTML = `
-    <div class="form-grid-2">
-      <label style="grid-column: 1 / -1;">Kategori MoM
-        <select name="categoryId" ${existing ? 'disabled' : ''}>
-          ${MOM_CATEGORIES.map(c => `<option value="${c.id}" ${c.id === cat.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
-        </select>
+    <div class="mom-quick-form">
+      <div class="mom-form-category"><i data-lucide="folder-open"></i><span>Dicatat ke: <strong>${escapeHtml(cat.name)}</strong></span></div>
+      <label class="mom-form-main-label">Topik / Pembahasan
+        <textarea name="topic" required autofocus placeholder="Tulis inti pembahasan atau tindak lanjut rapat...">${existing ? escapeHtml(existing.topic || '') : ''}</textarea>
+        <small>Tips: tulis singkat dan spesifik agar mudah ditindaklanjuti.</small>
       </label>
-      <label style="grid-column: 1 / -1;">Topik / Pembahasan
-        <textarea name="topic" required placeholder="Contoh: Tindak lanjut tekanan angin line Bumbu yang drop di bawah 4 bar">${existing ? escapeHtml(existing.topic || '') : ''}</textarea>
-      </label>
-      <label>PIC
-        <input name="pic" required value="${existing ? escapeHtml(existing.pic || '') : ''}" placeholder="Contoh: Pak Salman / Fauzan" />
-      </label>
-      <label>Status
-        <select name="status">
-          <option value="Open" ${(existing?.status || 'Open') !== 'Closed' ? 'selected' : ''}>Open</option>
-          <option value="Closed" ${existing?.status === 'Closed' ? 'selected' : ''}>Closed (Solved)</option>
-        </select>
-      </label>
-      <label style="grid-column: 1 / -1;">Catatan / Update Singkat <span style="font-weight:400;color:var(--text-muted);">(opsional)</span>
-        <input name="note" value="${existing ? escapeHtml(existing.note || '') : ''}" placeholder="Contoh: Menunggu jadwal shutdown Sabtu / PO sudah rilis" />
+      <div class="form-grid-2">
+        <label>PIC / Penanggung Jawab
+          <input name="pic" required value="${existing ? escapeHtml(existing.pic || '') : ''}" placeholder="Nama PIC" />
+        </label>
+        <label>Status
+          <select name="status">
+            <option value="Open" ${(existing?.status || 'Open') !== 'Closed' ? 'selected' : ''}>Open</option>
+            <option value="Closed" ${existing?.status === 'Closed' ? 'selected' : ''}>Closed (Solved)</option>
+          </select>
+        </label>
+      </div>
+      <label>Catatan / Update Singkat <span style="font-weight:400;color:var(--text-muted);">(opsional)</span>
+        <input name="note" value="${existing ? escapeHtml(existing.note || '') : ''}" placeholder="Contoh: Menunggu jadwal shutdown / PO sudah rilis" />
       </label>
     </div>
     <div class="modal-actions">
@@ -2278,16 +2278,21 @@ window.openMomPointModal = function(categoryId, itemId = null) {
       <button type="submit" class="btn-primary">${existing ? 'Simpan Perubahan' : 'Simpan Poin'}</button>
     </div>
   `;
+  if (window.lucide) lucide.createIcons();
 
   form.onsubmit = ev => {
     ev.preventDefault();
     const fd = new FormData(form);
-    const targetCatId = existing ? cat.id : (fd.get('categoryId') || cat.id);
-    const targetCat = getMomCategoryObj(targetCatId);
+    const targetCat = cat; // Category is fixed by the active MoM tab.
     const status = fd.get('status') === 'Closed' ? 'Closed' : 'Open';
     const topic = String(fd.get('topic') || '').trim();
     const pic = String(fd.get('pic') || '').trim();
     const note = String(fd.get('note') || '').trim();
+
+    if (!topic || !pic) {
+      showToast('Topik dan PIC wajib diisi.', true);
+      return;
+    }
 
     if (existing) {
       existing.topic = topic;
@@ -2322,6 +2327,8 @@ window.openMomPointModal = function(categoryId, itemId = null) {
   };
 
   document.getElementById('modalBackdrop').classList.add('open');
+  // Focus the main field so users can start typing immediately.
+  requestAnimationFrame(() => form.querySelector('[name="topic"]')?.focus());
 };
 
 window.toggleMomStatus = function(categoryId, itemId) {
