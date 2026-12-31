@@ -2218,7 +2218,7 @@ function renderMomView(q = '') {
           <div class="mom-topic-text">${escapeHtml(it.topic || '-')}</div>
           ${metaParts.length ? `<div class="mom-topic-meta">${metaParts.join(' • ')}</div>` : ''}
         </td>
-        <td><strong>${escapeHtml(it.pic || '-')}</strong></td>
+        <td>${renderMomPicBadges(it.pics || it.pic)}</td>
         <td>${statusPill}</td>
         <td>
           <div class="mom-actions-cell">
@@ -2237,6 +2237,46 @@ function renderMomView(q = '') {
       </tr>
     `;
   }).join('');
+}
+
+const MOM_PIC_COLOR_PALETTE = [
+  { bg: 'rgba(59, 130, 246, 0.15)', border: 'rgba(59, 130, 246, 0.4)', fg: '#2563eb', dot: '#3b82f6' },
+  { bg: 'rgba(139, 92, 246, 0.15)', border: 'rgba(139, 92, 246, 0.4)', fg: '#7c3aed', dot: '#8b5cf6' },
+  { bg: 'rgba(236, 72, 153, 0.15)', border: 'rgba(236, 72, 153, 0.4)', fg: '#db2777', dot: '#ec4899' },
+  { bg: 'rgba(245, 158, 11, 0.16)', border: 'rgba(245, 158, 11, 0.42)', fg: '#d97706', dot: '#f59e0b' },
+  { bg: 'rgba(6, 182, 212, 0.15)', border: 'rgba(6, 182, 212, 0.4)', fg: '#0891b2', dot: '#06b6d4' },
+  { bg: 'rgba(239, 68, 68, 0.14)', border: 'rgba(239, 68, 68, 0.38)', fg: '#dc2626', dot: '#ef4444' },
+  { bg: 'rgba(99, 102, 241, 0.15)', border: 'rgba(99, 102, 241, 0.4)', fg: '#4f46e5', dot: '#6366f1' },
+  { bg: 'rgba(20, 184, 166, 0.15)', border: 'rgba(20, 184, 166, 0.4)', fg: '#0d9488', dot: '#14b8a6' },
+  { bg: 'rgba(249, 115, 22, 0.15)', border: 'rgba(249, 115, 22, 0.4)', fg: '#ea580c', dot: '#f97316' },
+  { bg: 'rgba(168, 85, 247, 0.15)', border: 'rgba(168, 85, 247, 0.4)', fg: '#9333ea', dot: '#a855f7' }
+];
+
+function getMomPicColor(name) {
+  const s = String(name || '').trim().toLowerCase();
+  let hash = 0;
+  for (let i = 0; i < s.length; i++) {
+    hash = ((hash << 5) - hash) + s.charCodeAt(i);
+    hash |= 0;
+  }
+  const idx = Math.abs(hash) % MOM_PIC_COLOR_PALETTE.length;
+  return MOM_PIC_COLOR_PALETTE[idx];
+}
+
+function parseMomPics(val) {
+  if (Array.isArray(val)) {
+    return Array.from(new Set(val.map(x => String(x || '').trim()).filter(Boolean)));
+  }
+  return Array.from(new Set(String(val || '').split(',').map(x => x.trim()).filter(Boolean)));
+}
+
+function renderMomPicBadges(picVal) {
+  const pics = parseMomPics(picVal);
+  if (!pics.length) return '<span style="color:var(--text-muted);">-</span>';
+  return `<div class="mom-pic-chips">${pics.map(p => {
+    const c = getMomPicColor(p);
+    return `<span class="mom-pic-chip" style="--pic-bg:${c.bg};--pic-border:${c.border};--pic-fg:${c.fg};">${escapeHtml(p)}</span>`;
+  }).join('')}</div>`;
 }
 
 const DEFAULT_MOM_PICS = [
@@ -2264,8 +2304,7 @@ function getMomPicOptions() {
     Object.values(appState.mom || {}).forEach(arr => {
       if (Array.isArray(arr)) {
         arr.forEach(it => {
-          const p = String(it?.pic || '').trim();
-          if (p) collected.add(p);
+          parseMomPics(it?.pics || it?.pic).forEach(p => collected.add(p));
         });
       }
     });
@@ -2300,8 +2339,11 @@ function renameMomPicOption(oldName, newName) {
   Object.values(appState.mom || {}).forEach(arr => {
     if (Array.isArray(arr)) {
       arr.forEach(it => {
-        if (String(it?.pic || '').trim().toLowerCase() === oldClean.toLowerCase()) {
-          it.pic = newClean;
+        const parsed = parseMomPics(it?.pics || it?.pic);
+        if (parsed.some(p => p.toLowerCase() === oldClean.toLowerCase())) {
+          const updated = parsed.map(p => p.toLowerCase() === oldClean.toLowerCase() ? newClean : p);
+          it.pics = updated;
+          it.pic = updated.join(', ');
         }
       });
     }
@@ -2328,12 +2370,14 @@ window.openMomPointModal = function(categoryId, itemId = null) {
   const existing = itemId ? list.find(x => x.id === itemId) : null;
   const todayIso = new Date().toISOString().slice(0, 10);
 
-  const currentPic = existing ? String(existing.pic || '').trim() : '';
-  if (currentPic) {
+  const currentPics = existing ? parseMomPics(existing.pics || existing.pic) : [];
+  if (currentPics.length) {
     const opts = getMomPicOptions();
-    if (!opts.some(p => p.toLowerCase() === currentPic.toLowerCase())) {
-      opts.unshift(currentPic);
-    }
+    currentPics.forEach(cp => {
+      if (!opts.some(p => p.toLowerCase() === cp.toLowerCase())) {
+        opts.unshift(cp);
+      }
+    });
   }
 
   document.getElementById('modalTitle').textContent = existing
@@ -2343,20 +2387,18 @@ window.openMomPointModal = function(categoryId, itemId = null) {
   const form = document.getElementById('modalForm');
   form.innerHTML = `
     <div class="mom-quick-form">
-      <div class="mom-form-category"><i data-lucide="folder-open"></i><span>Dicatat ke: <strong>${escapeHtml(cat.name)}</strong></span></div>
       <label class="mom-form-main-label">Topik / Pembahasan
-        <textarea name="topic" required autofocus placeholder="Tulis inti pembahasan atau tindak lanjut rapat...">${existing ? escapeHtml(existing.topic || '') : ''}</textarea>
-        <small>Tips: tulis singkat dan spesifik agar mudah ditindaklanjuti.</small>
+        <textarea name="topic" required autofocus>${existing ? escapeHtml(existing.topic || '') : ''}</textarea>
       </label>
       <div class="mom-pic-field">
         <div class="mom-pic-label-row">
           <label for="momPicTrigger">PIC / Penanggung Jawab</label>
-          <span class="mom-pic-hint">Tambah, edit & hapus langsung di dropdown</span>
+          <span class="mom-pic-hint">Bisa pilih lebih dari 1 PIC</span>
         </div>
-        <input type="hidden" name="pic" id="momPicValue" value="${escapeHtml(currentPic)}" required />
+        <input type="hidden" name="pic" id="momPicValue" value="${escapeHtml(currentPics.join(', '))}" required />
         <div class="pic-combo" id="momPicCombo">
           <button type="button" class="pic-combo-trigger" id="momPicTrigger" aria-haspopup="listbox" aria-expanded="false">
-            <span class="pic-combo-value ${currentPic ? '' : 'placeholder'}" id="momPicDisplay">${currentPic ? escapeHtml(currentPic) : '-- Pilih PIC --'}</span>
+            <span class="pic-combo-value ${currentPics.length ? '' : 'placeholder'}" id="momPicDisplay">-- Pilih PIC --</span>
             <i data-lucide="chevron-down" class="pic-combo-chevron"></i>
           </button>
           <div class="pic-combo-panel" id="momPicPanel" role="listbox">
@@ -2386,25 +2428,38 @@ window.openMomPointModal = function(categoryId, itemId = null) {
   const listEl = form.querySelector('#momPicList');
   const footerEl = form.querySelector('#momPicFooter');
 
-  let selectedPic = currentPic;
+  const modalCardEl = comboEl.closest('.modal-card');
+  let selectedPics = [...currentPics];
   let searchQuery = '';
   let editingPicName = null;
   let isAddingNew = false;
 
-  const setSelectedPic = (name) => {
-    selectedPic = String(name || '').trim();
-    hiddenInput.value = selectedPic;
-    if (selectedPic) {
-      displayEl.textContent = selectedPic;
+  const renderSelectedDisplay = () => {
+    hiddenInput.value = selectedPics.join(', ');
+    if (selectedPics.length) {
       displayEl.classList.remove('placeholder');
+      displayEl.innerHTML = selectedPics.map(p => {
+        const c = getMomPicColor(p);
+        return `<span class="mom-pic-chip" style="--pic-bg:${c.bg};--pic-border:${c.border};--pic-fg:${c.fg};">${escapeHtml(p)}<button type="button" class="mom-pic-chip-remove" data-remove-pic="${escapeHtml(p)}" title="Hapus PIC">×</button></span>`;
+      }).join('');
     } else {
-      displayEl.textContent = '-- Pilih PIC --';
       displayEl.classList.add('placeholder');
+      displayEl.textContent = '-- Pilih PIC --';
     }
+  };
+
+  const toggleSelectedPic = (name) => {
+    const clean = String(name || '').trim();
+    if (!clean) return;
+    const idx = selectedPics.findIndex(p => p.toLowerCase() === clean.toLowerCase());
+    if (idx >= 0) selectedPics.splice(idx, 1);
+    else selectedPics.push(clean);
+    renderSelectedDisplay();
   };
 
   const closeCombo = () => {
     comboEl.classList.remove('open');
+    modalCardEl?.classList.remove('has-open-dropdown');
     triggerEl.setAttribute('aria-expanded', 'false');
     editingPicName = null;
     isAddingNew = false;
@@ -2412,11 +2467,14 @@ window.openMomPointModal = function(categoryId, itemId = null) {
 
   const openCombo = () => {
     comboEl.classList.add('open');
+    modalCardEl?.classList.add('has-open-dropdown');
     triggerEl.setAttribute('aria-expanded', 'true');
     renderComboList();
     renderComboFooter();
     requestAnimationFrame(() => searchInput?.focus());
   };
+
+  renderSelectedDisplay();
 
   const renderComboList = () => {
     const allPics = getMomPicOptions();
@@ -2429,7 +2487,8 @@ window.openMomPointModal = function(categoryId, itemId = null) {
     }
 
     listEl.innerHTML = filtered.map(pic => {
-      const isSelected = selectedPic.toLowerCase() === pic.toLowerCase();
+      const isSelected = selectedPics.some(p => p.toLowerCase() === pic.toLowerCase());
+      const picColor = getMomPicColor(pic);
       const isEditing = editingPicName !== null && editingPicName.toLowerCase() === pic.toLowerCase();
       if (isEditing) {
         return `
@@ -2444,6 +2503,8 @@ window.openMomPointModal = function(categoryId, itemId = null) {
       }
       return `
         <div class="pic-combo-item ${isSelected ? 'selected' : ''}" data-pic="${escapeHtml(pic)}" role="option" aria-selected="${isSelected}">
+          <span class="pic-combo-check">${isSelected ? '<i data-lucide="check"></i>' : ''}</span>
+          <span class="pic-combo-dot" style="background:${picColor.dot};"></span>
           <span class="pic-combo-item-name">${escapeHtml(pic)}</span>
           <div class="pic-combo-item-actions">
             <button type="button" class="pic-item-btn edit" title="Edit PIC" data-action="edit"><i data-lucide="pencil"></i></button>
@@ -2480,8 +2541,10 @@ window.openMomPointModal = function(categoryId, itemId = null) {
       showToast(res.reason, true);
       return;
     }
-    if (selectedPic.toLowerCase() === oldName.toLowerCase()) {
-      setSelectedPic(res.value);
+    const sIdx = selectedPics.findIndex(p => p.toLowerCase() === oldName.toLowerCase());
+    if (sIdx >= 0) {
+      selectedPics[sIdx] = res.value;
+      renderSelectedDisplay();
     }
     editingPicName = null;
     renderComboList();
@@ -2527,13 +2590,15 @@ window.openMomPointModal = function(categoryId, itemId = null) {
         newInput.focus();
         return;
       }
-      setSelectedPic(added);
+      if (!selectedPics.some(p => p.toLowerCase() === added.toLowerCase())) {
+        selectedPics.push(added);
+      }
+      renderSelectedDisplay();
       searchQuery = '';
       if (searchInput) searchInput.value = '';
       isAddingNew = false;
       renderComboFooter();
       renderComboList();
-      closeCombo();
       showToast(`PIC "${added}" ditambahkan & dipilih.`);
     };
     footerEl.querySelector('#btnSaveNewMomPic')?.addEventListener('click', commitAdd);
@@ -2553,7 +2618,16 @@ window.openMomPointModal = function(categoryId, itemId = null) {
     });
   };
 
-  triggerEl.addEventListener('click', () => {
+  triggerEl.addEventListener('click', (e) => {
+    const rmBtn = e.target.closest('[data-remove-pic]');
+    if (rmBtn) {
+      e.stopPropagation();
+      const targetName = rmBtn.dataset.removePic;
+      selectedPics = selectedPics.filter(p => p.toLowerCase() !== targetName.toLowerCase());
+      renderSelectedDisplay();
+      renderComboList();
+      return;
+    }
     if (comboEl.classList.contains('open')) closeCombo();
     else openCombo();
   });
@@ -2585,9 +2659,8 @@ window.openMomPointModal = function(categoryId, itemId = null) {
         if (!confirm(`Hapus PIC "${picName}" dari daftar dropdown?`)) return;
         const ok = deleteMomPicOption(picName);
         if (ok) {
-          if (selectedPic.toLowerCase() === picName.toLowerCase()) {
-            setSelectedPic('');
-          }
+          selectedPics = selectedPics.filter(p => p.toLowerCase() !== picName.toLowerCase());
+          renderSelectedDisplay();
           renderComboList();
           showToast(`PIC "${picName}" dihapus dari daftar.`);
         }
@@ -2596,8 +2669,8 @@ window.openMomPointModal = function(categoryId, itemId = null) {
     }
 
     if (itemEl.classList.contains('editing')) return;
-    setSelectedPic(picName);
-    closeCombo();
+    toggleSelectedPic(picName);
+    renderComboList();
   });
 
   // Tutup dropdown saat klik di luar area combo
