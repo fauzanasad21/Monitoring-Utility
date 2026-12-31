@@ -2239,12 +2239,64 @@ function renderMomView(q = '') {
   }).join('');
 }
 
+const DEFAULT_MOM_PICS = [
+  'Fauzan',
+  'Pak Mugiran',
+  'Brian',
+  'Pak Mahrus',
+  'Pak Ivan',
+  'Pak Didik',
+  'Pak Yahya',
+  'Pak Salman',
+  'Pak Agus Dado',
+  'A Marwan',
+  'Pak Afif',
+  'Pak Agus Risdiyanto',
+  'Pak Lilik',
+  'Pak Andry',
+  'Bakrie'
+];
+
+function getMomPicOptions() {
+  ensureMomState();
+  if (!Array.isArray(appState.momPicOptions)) {
+    const collected = new Set(DEFAULT_MOM_PICS);
+    Object.values(appState.mom || {}).forEach(arr => {
+      if (Array.isArray(arr)) {
+        arr.forEach(it => {
+          const p = String(it?.pic || '').trim();
+          if (p) collected.add(p);
+        });
+      }
+    });
+    appState.momPicOptions = Array.from(collected);
+  }
+  return appState.momPicOptions;
+}
+
+function addMomPicOption(name) {
+  const clean = String(name || '').trim();
+  if (!clean) return '';
+  const list = getMomPicOptions();
+  const exists = list.find(x => x.toLowerCase() === clean.toLowerCase());
+  if (exists) return exists;
+  list.push(clean);
+  saveState();
+  return clean;
+}
+
 window.openMomPointModal = function(categoryId, itemId = null) {
   ensureMomState();
   const cat = getMomCategoryObj(categoryId || activeMomCategoryId);
   const list = appState.mom[cat.id] || [];
   const existing = itemId ? list.find(x => x.id === itemId) : null;
   const todayIso = new Date().toISOString().slice(0, 10);
+
+  const picOptions = [...getMomPicOptions()];
+  const currentPic = existing ? String(existing.pic || '').trim() : '';
+  if (currentPic && !picOptions.some(p => p.toLowerCase() === currentPic.toLowerCase())) {
+    picOptions.unshift(currentPic);
+  }
 
   document.getElementById('modalTitle').textContent = existing
     ? `Edit Poin — ${cat.name}`
@@ -2258,20 +2310,21 @@ window.openMomPointModal = function(categoryId, itemId = null) {
         <textarea name="topic" required autofocus placeholder="Tulis inti pembahasan atau tindak lanjut rapat...">${existing ? escapeHtml(existing.topic || '') : ''}</textarea>
         <small>Tips: tulis singkat dan spesifik agar mudah ditindaklanjuti.</small>
       </label>
-      <div class="form-grid-2">
-        <label>PIC / Penanggung Jawab
-          <input name="pic" required value="${existing ? escapeHtml(existing.pic || '') : ''}" placeholder="Nama PIC" />
-        </label>
-        <label>Status
-          <select name="status">
-            <option value="Open" ${(existing?.status || 'Open') !== 'Closed' ? 'selected' : ''}>Open</option>
-            <option value="Closed" ${existing?.status === 'Closed' ? 'selected' : ''}>Closed (Solved)</option>
-          </select>
-        </label>
+      <div class="mom-pic-field">
+        <div class="mom-pic-label-row">
+          <label for="momPicSelect">PIC / Penanggung Jawab</label>
+          <button type="button" class="btn-secondary btn-sm" id="btnToggleAddMomPic">+ Tambah PIC</button>
+        </div>
+        <select id="momPicSelect" name="pic" required>
+          <option value="">-- Pilih PIC --</option>
+          ${picOptions.map(p => `<option value="${escapeHtml(p)}" ${currentPic === p ? 'selected' : ''}>${escapeHtml(p)}</option>`).join('')}
+        </select>
+        <div class="mom-add-pic-row" id="momAddPicRow" style="display:none;margin-top:8px;gap:8px;align-items:center;">
+          <input type="text" id="momNewPicInput" placeholder="Nama PIC baru..." />
+          <button type="button" class="btn-primary btn-sm" id="btnSaveNewMomPic">Tambah</button>
+          <button type="button" class="btn-secondary btn-sm" id="btnCancelNewMomPic">Batal</button>
+        </div>
       </div>
-      <label>Catatan / Update Singkat <span style="font-weight:400;color:var(--text-muted);">(opsional)</span>
-        <input name="note" value="${existing ? escapeHtml(existing.note || '') : ''}" placeholder="Contoh: Menunggu jadwal shutdown / PO sudah rilis" />
-      </label>
     </div>
     <div class="modal-actions">
       <button type="button" class="btn-secondary" onclick="closeModal()">Batal</button>
@@ -2280,39 +2333,89 @@ window.openMomPointModal = function(categoryId, itemId = null) {
   `;
   if (window.lucide) lucide.createIcons();
 
+  const selectEl = form.querySelector('#momPicSelect');
+  const addRowEl = form.querySelector('#momAddPicRow');
+  const newPicInput = form.querySelector('#momNewPicInput');
+  const btnToggleAdd = form.querySelector('#btnToggleAddMomPic');
+  const btnSaveNew = form.querySelector('#btnSaveNewMomPic');
+  const btnCancelNew = form.querySelector('#btnCancelNewMomPic');
+
+  if (btnToggleAdd && addRowEl && newPicInput) {
+    btnToggleAdd.addEventListener('click', () => {
+      const isOpen = addRowEl.style.display !== 'none';
+      addRowEl.style.display = isOpen ? 'none' : 'flex';
+      if (!isOpen) {
+        newPicInput.value = '';
+        newPicInput.focus();
+      }
+    });
+  }
+
+  if (btnCancelNew && addRowEl) {
+    btnCancelNew.addEventListener('click', () => {
+      addRowEl.style.display = 'none';
+    });
+  }
+
+  if (btnSaveNew && newPicInput && selectEl && addRowEl) {
+    const commitNewPic = () => {
+      const added = addMomPicOption(newPicInput.value);
+      if (!added) {
+        showToast('Nama PIC baru tidak boleh kosong.', true);
+        newPicInput.focus();
+        return;
+      }
+      const existsInSelect = Array.from(selectEl.options).some(opt => opt.value === added);
+      if (!existsInSelect) {
+        const opt = document.createElement('option');
+        opt.value = added;
+        opt.textContent = added;
+        selectEl.appendChild(opt);
+      }
+      selectEl.value = added;
+      addRowEl.style.display = 'none';
+      showToast(`PIC "${added}" ditambahkan ke dropdown.`);
+    };
+    btnSaveNew.addEventListener('click', commitNewPic);
+    newPicInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        commitNewPic();
+      }
+    });
+  }
+
   form.onsubmit = ev => {
     ev.preventDefault();
     const fd = new FormData(form);
     const targetCat = cat; // Category is fixed by the active MoM tab.
-    const status = fd.get('status') === 'Closed' ? 'Closed' : 'Open';
     const topic = String(fd.get('topic') || '').trim();
     const pic = String(fd.get('pic') || '').trim();
-    const note = String(fd.get('note') || '').trim();
 
     if (!topic || !pic) {
       showToast('Topik dan PIC wajib diisi.', true);
       return;
     }
 
+    addMomPicOption(pic);
+
     if (existing) {
+      const status = (existing.status || 'Open') === 'Closed' ? 'Closed' : 'Open';
       existing.topic = topic;
       existing.pic = pic;
-      existing.note = note;
-      existing.status = status;
       existing.updatedAt = todayIso;
-      if (status === 'Closed' && !existing.closedAt) existing.closedAt = todayIso;
-      if (status === 'Open') existing.closedAt = '';
       logActivity(`MoM diperbarui (${targetCat.name})`, `${topic.slice(0, 48)} — ${pic} [${status}]`);
     } else {
+      const status = 'Open';
       const newItem = {
         id: `mom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         topic,
         pic,
-        note,
+        note: '',
         status,
         createdAt: todayIso,
         updatedAt: todayIso,
-        closedAt: status === 'Closed' ? todayIso : ''
+        closedAt: ''
       };
       if (!Array.isArray(appState.mom[targetCat.id])) appState.mom[targetCat.id] = [];
       appState.mom[targetCat.id].push(newItem);

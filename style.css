@@ -922,3 +922,24 @@ body {
 .mom-form-category strong { color:var(--text-main); }
 .mom-form-main-label textarea { min-height:88px; resize:vertical; }
 .mom-form-main-label small { display:block; margin-top:4px; color:var(--text-muted); font-size:.68rem; font-weight:400; }
+
+
+/* MoM PIC Dropdown + Add PIC row */
+.mom-pic-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mom-pic-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mom-pic-label-row label {
+  margin: 0;
+  font-weight: 600;
+}
+.mom-add-pic-row input {
+  flex: 1;
+}
