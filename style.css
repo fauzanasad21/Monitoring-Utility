@@ -943,3 +943,375 @@ body {
 .mom-add-pic-row input {
   flex: 1;
 }
+
+/* MoM PIC Custom Searchable Dropdown (Clean UI/UX + Add + Edit + Delete) */
+.mom-pic-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mom-pic-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mom-pic-label-row label {
+  margin: 0;
+  font-weight: 600;
+}
+.mom-pic-hint {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.pic-combo {
+  position: relative;
+  width: 100%;
+}
+.pic-combo-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: var(--input-bg, var(--subcard-bg));
+  color: var(--text-main);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.2s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth), background 0.2s ease, transform 0.15s ease;
+}
+.pic-combo-trigger:hover {
+  border-color: var(--cyan);
+}
+.pic-combo.open .pic-combo-trigger,
+.pic-combo-trigger:focus-visible {
+  outline: none;
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+}
+.pic-combo-value.placeholder {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.pic-combo-chevron {
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  flex: 0 0 auto;
+  transition: transform 0.25s var(--ease-smooth), color 0.2s ease;
+}
+.pic-combo.open .pic-combo-chevron {
+  transform: rotate(180deg);
+  color: var(--cyan);
+}
+
+.pic-combo-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 60;
+  background: var(--card-bg, #0f172a);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: 0 18px 40px rgba(2, 6, 23, 0.35);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-8px) scale(0.98);
+  visibility: hidden;
+  pointer-events: none;
+  transform-origin: top center;
+  transition: opacity 0.2s var(--ease-smooth), transform 0.22s var(--ease-smooth), visibility 0.2s ease;
+  backdrop-filter: blur(14px);
+}
+.pic-combo.open .pic-combo-panel {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.pic-combo-search-wrap {
+  padding: 8px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--subcard-bg);
+}
+.pic-combo-search-wrap svg {
+  width: 14px;
+  height: 14px;
+  color: var(--text-muted);
+  flex: 0 0 auto;
+}
+.pic-combo-search {
+  flex: 1;
+  border: none !important;
+  background: transparent !important;
+  color: var(--text-main);
+  font-size: 0.8rem;
+  padding: 4px 2px !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.pic-combo-list {
+  max-height: 210px;
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pic-combo-empty {
+  padding: 12px 10px;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.pic-combo-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.16s ease, transform 0.14s ease, color 0.16s ease;
+}
+.pic-combo-item:hover {
+  background: rgba(56, 189, 248, 0.12);
+}
+.pic-combo-item.selected {
+  background: rgba(56, 189, 248, 0.18);
+}
+.pic-combo-item-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.83rem;
+  font-weight: 500;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pic-combo-item.selected .pic-combo-item-name {
+  font-weight: 700;
+  color: var(--cyan);
+}
+.pic-combo-item-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0.7;
+  transition: opacity 0.16s ease;
+}
+.pic-combo-item:hover .pic-combo-item-actions,
+.pic-combo-item.editing .pic-combo-item-actions {
+  opacity: 1;
+}
+.pic-item-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+.pic-item-btn svg {
+  width: 13px;
+  height: 13px;
+}
+.pic-item-btn:hover {
+  background: var(--subcard-bg);
+  color: var(--text-main);
+  border-color: var(--border-color);
+  transform: scale(1.06);
+}
+.pic-item-btn.edit:hover {
+  color: var(--cyan);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+.pic-item-btn.del:hover {
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.35);
+  background: rgba(248, 113, 113, 0.1);
+}
+.pic-item-btn.save:hover {
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.35);
+  background: rgba(52, 211, 153, 0.12);
+}
+.pic-combo-edit-input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 8px !important;
+  font-size: 0.82rem !important;
+  border-radius: 6px !important;
+  border: 1px solid var(--cyan) !important;
+  background: var(--input-bg, var(--card-bg)) !important;
+  color: var(--text-main);
+}
+
+.pic-combo-footer {
+  border-top: 1px solid var(--border-color);
+  padding: 7px 8px;
+  background: var(--subcard-bg);
+}
+.pic-combo-add-trigger {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px dashed rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.08);
+  color: var(--cyan);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+}
+.pic-combo-add-trigger:hover {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: var(--cyan);
+  transform: translateY(-1px);
+}
+.pic-combo-add-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  animation: viewFadeSlide 0.2s var(--ease-smooth) forwards;
+}
+.pic-combo-add-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 9px !important;
+  font-size: 0.8rem !important;
+  border-radius: 8px !important;
+}
+
+/* ==========================================
+   GLOBAL SMOOTH TRANSITIONS & MICRO-INTERACTIONS
+   ========================================== */
+@keyframes modalPopIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes rowFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes toastSlideIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modal-backdrop {
+  transition: opacity 0.26s var(--ease-smooth), visibility 0.26s var(--ease-smooth), backdrop-filter 0.26s var(--ease-smooth) !important;
+}
+.modal-backdrop .modal-card,
+.modal-backdrop .modal-content,
+.modal-backdrop > div {
+  transition: transform 0.28s var(--ease-smooth), opacity 0.24s var(--ease-smooth);
+}
+.modal-backdrop.open .modal-card,
+.modal-backdrop.open .modal-content,
+.modal-backdrop.open > div {
+  animation: modalPopIn 0.28s var(--ease-smooth) forwards;
+}
+
+.nav-item,
+.mom-tab,
+.btn-primary,
+.btn-secondary,
+.btn-danger,
+.icon-btn,
+.filter-chip,
+.pill-btn,
+.kpi-card,
+.chart-card,
+.panel-card,
+.sub-card,
+.export-check-item {
+  transition: transform 0.22s var(--ease-smooth), box-shadow 0.24s var(--ease-smooth), border-color 0.22s ease, background 0.22s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.nav-item:hover {
+  transform: translateX(3px);
+}
+.btn-primary:hover,
+.btn-secondary:hover,
+.btn-danger:hover,
+.mom-tab:hover {
+  transform: translateY(-1px);
+}
+.btn-primary:active,
+.btn-secondary:active,
+.btn-danger:active,
+.mom-tab:active,
+.icon-btn:active,
+.pic-combo-trigger:active {
+  transform: scale(0.97);
+}
+
+.kpi-card:hover,
+.chart-card:hover {
+  transform: translateY(-2px);
+}
+
+table tbody tr {
+  transition: background 0.18s ease, box-shadow 0.18s ease, opacity 0.2s ease;
+}
+.mom-table tbody tr {
+  animation: rowFadeIn 0.24s var(--ease-smooth) backwards;
+}
+
+.view-section.active {
+  animation: viewFadeSlide 0.34s var(--ease-smooth) forwards;
+}
+
+.toast.show,
+#toast.show,
+.toast-container .toast {
+  animation: toastSlideIn 0.26s var(--ease-smooth) forwards;
+}
+
+/* Smooth theme switching */
+body,
+.sidebar,
+.topbar,
+.card,
+.kpi-card,
+.chart-card,
+.panel-card,
+.modal-card,
+input,
+select,
+textarea {
+  transition: background-color 0.28s var(--ease-smooth), border-color 0.24s var(--ease-smooth), color 0.22s var(--ease-smooth), box-shadow 0.22s var(--ease-smooth);
+}
+
+/* Respect user reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

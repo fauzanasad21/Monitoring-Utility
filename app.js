@@ -2285,6 +2285,42 @@ function addMomPicOption(name) {
   return clean;
 }
 
+function renameMomPicOption(oldName, newName) {
+  const oldClean = String(oldName || '').trim();
+  const newClean = String(newName || '').trim();
+  if (!oldClean || !newClean) return { ok: false, reason: 'Nama PIC tidak boleh kosong.' };
+  const list = getMomPicOptions();
+  const idx = list.findIndex(x => x.toLowerCase() === oldClean.toLowerCase());
+  if (idx === -1) return { ok: false, reason: 'PIC tidak ditemukan.' };
+  const duplicate = list.find((x, i) => i !== idx && x.toLowerCase() === newClean.toLowerCase());
+  if (duplicate) return { ok: false, reason: `PIC "${duplicate}" sudah ada.` };
+  list[idx] = newClean;
+
+  // Sinkronkan juga semua poin MoM yang memakai nama PIC lama
+  Object.values(appState.mom || {}).forEach(arr => {
+    if (Array.isArray(arr)) {
+      arr.forEach(it => {
+        if (String(it?.pic || '').trim().toLowerCase() === oldClean.toLowerCase()) {
+          it.pic = newClean;
+        }
+      });
+    }
+  });
+  saveState();
+  return { ok: true, value: newClean };
+}
+
+function deleteMomPicOption(name) {
+  const clean = String(name || '').trim();
+  if (!clean) return false;
+  const list = getMomPicOptions();
+  const next = list.filter(x => x.toLowerCase() !== clean.toLowerCase());
+  if (next.length === list.length) return false;
+  appState.momPicOptions = next;
+  saveState();
+  return true;
+}
+
 window.openMomPointModal = function(categoryId, itemId = null) {
   ensureMomState();
   const cat = getMomCategoryObj(categoryId || activeMomCategoryId);
@@ -2292,10 +2328,12 @@ window.openMomPointModal = function(categoryId, itemId = null) {
   const existing = itemId ? list.find(x => x.id === itemId) : null;
   const todayIso = new Date().toISOString().slice(0, 10);
 
-  const picOptions = [...getMomPicOptions()];
   const currentPic = existing ? String(existing.pic || '').trim() : '';
-  if (currentPic && !picOptions.some(p => p.toLowerCase() === currentPic.toLowerCase())) {
-    picOptions.unshift(currentPic);
+  if (currentPic) {
+    const opts = getMomPicOptions();
+    if (!opts.some(p => p.toLowerCase() === currentPic.toLowerCase())) {
+      opts.unshift(currentPic);
+    }
   }
 
   document.getElementById('modalTitle').textContent = existing
@@ -2312,17 +2350,23 @@ window.openMomPointModal = function(categoryId, itemId = null) {
       </label>
       <div class="mom-pic-field">
         <div class="mom-pic-label-row">
-          <label for="momPicSelect">PIC / Penanggung Jawab</label>
-          <button type="button" class="btn-secondary btn-sm" id="btnToggleAddMomPic">+ Tambah PIC</button>
+          <label for="momPicTrigger">PIC / Penanggung Jawab</label>
+          <span class="mom-pic-hint">Tambah, edit & hapus langsung di dropdown</span>
         </div>
-        <select id="momPicSelect" name="pic" required>
-          <option value="">-- Pilih PIC --</option>
-          ${picOptions.map(p => `<option value="${escapeHtml(p)}" ${currentPic === p ? 'selected' : ''}>${escapeHtml(p)}</option>`).join('')}
-        </select>
-        <div class="mom-add-pic-row" id="momAddPicRow" style="display:none;margin-top:8px;gap:8px;align-items:center;">
-          <input type="text" id="momNewPicInput" placeholder="Nama PIC baru..." />
-          <button type="button" class="btn-primary btn-sm" id="btnSaveNewMomPic">Tambah</button>
-          <button type="button" class="btn-secondary btn-sm" id="btnCancelNewMomPic">Batal</button>
+        <input type="hidden" name="pic" id="momPicValue" value="${escapeHtml(currentPic)}" required />
+        <div class="pic-combo" id="momPicCombo">
+          <button type="button" class="pic-combo-trigger" id="momPicTrigger" aria-haspopup="listbox" aria-expanded="false">
+            <span class="pic-combo-value ${currentPic ? '' : 'placeholder'}" id="momPicDisplay">${currentPic ? escapeHtml(currentPic) : '-- Pilih PIC --'}</span>
+            <i data-lucide="chevron-down" class="pic-combo-chevron"></i>
+          </button>
+          <div class="pic-combo-panel" id="momPicPanel" role="listbox">
+            <div class="pic-combo-search-wrap">
+              <i data-lucide="search"></i>
+              <input type="text" class="pic-combo-search" id="momPicSearch" placeholder="Cari nama PIC..." autocomplete="off" />
+            </div>
+            <div class="pic-combo-list" id="momPicList"></div>
+            <div class="pic-combo-footer" id="momPicFooter"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -2333,57 +2377,243 @@ window.openMomPointModal = function(categoryId, itemId = null) {
   `;
   if (window.lucide) lucide.createIcons();
 
-  const selectEl = form.querySelector('#momPicSelect');
-  const addRowEl = form.querySelector('#momAddPicRow');
-  const newPicInput = form.querySelector('#momNewPicInput');
-  const btnToggleAdd = form.querySelector('#btnToggleAddMomPic');
-  const btnSaveNew = form.querySelector('#btnSaveNewMomPic');
-  const btnCancelNew = form.querySelector('#btnCancelNewMomPic');
+  // State internal dropdown PIC
+  const comboEl = form.querySelector('#momPicCombo');
+  const triggerEl = form.querySelector('#momPicTrigger');
+  const displayEl = form.querySelector('#momPicDisplay');
+  const hiddenInput = form.querySelector('#momPicValue');
+  const searchInput = form.querySelector('#momPicSearch');
+  const listEl = form.querySelector('#momPicList');
+  const footerEl = form.querySelector('#momPicFooter');
 
-  if (btnToggleAdd && addRowEl && newPicInput) {
-    btnToggleAdd.addEventListener('click', () => {
-      const isOpen = addRowEl.style.display !== 'none';
-      addRowEl.style.display = isOpen ? 'none' : 'flex';
-      if (!isOpen) {
-        newPicInput.value = '';
-        newPicInput.focus();
+  let selectedPic = currentPic;
+  let searchQuery = '';
+  let editingPicName = null;
+  let isAddingNew = false;
+
+  const setSelectedPic = (name) => {
+    selectedPic = String(name || '').trim();
+    hiddenInput.value = selectedPic;
+    if (selectedPic) {
+      displayEl.textContent = selectedPic;
+      displayEl.classList.remove('placeholder');
+    } else {
+      displayEl.textContent = '-- Pilih PIC --';
+      displayEl.classList.add('placeholder');
+    }
+  };
+
+  const closeCombo = () => {
+    comboEl.classList.remove('open');
+    triggerEl.setAttribute('aria-expanded', 'false');
+    editingPicName = null;
+    isAddingNew = false;
+  };
+
+  const openCombo = () => {
+    comboEl.classList.add('open');
+    triggerEl.setAttribute('aria-expanded', 'true');
+    renderComboList();
+    renderComboFooter();
+    requestAnimationFrame(() => searchInput?.focus());
+  };
+
+  const renderComboList = () => {
+    const allPics = getMomPicOptions();
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = q ? allPics.filter(p => p.toLowerCase().includes(q)) : allPics;
+
+    if (!filtered.length) {
+      listEl.innerHTML = `<div class="pic-combo-empty">Tidak ditemukan PIC "<strong>${escapeHtml(searchQuery)}</strong>"</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(pic => {
+      const isSelected = selectedPic.toLowerCase() === pic.toLowerCase();
+      const isEditing = editingPicName !== null && editingPicName.toLowerCase() === pic.toLowerCase();
+      if (isEditing) {
+        return `
+          <div class="pic-combo-item editing" data-pic="${escapeHtml(pic)}">
+            <input type="text" class="pic-combo-edit-input" value="${escapeHtml(pic)}" />
+            <div class="pic-combo-item-actions">
+              <button type="button" class="pic-item-btn save" title="Simpan" data-action="save-edit"><i data-lucide="check"></i></button>
+              <button type="button" class="pic-item-btn" title="Batal" data-action="cancel-edit"><i data-lucide="x"></i></button>
+            </div>
+          </div>
+        `;
       }
-    });
-  }
+      return `
+        <div class="pic-combo-item ${isSelected ? 'selected' : ''}" data-pic="${escapeHtml(pic)}" role="option" aria-selected="${isSelected}">
+          <span class="pic-combo-item-name">${escapeHtml(pic)}</span>
+          <div class="pic-combo-item-actions">
+            <button type="button" class="pic-item-btn edit" title="Edit PIC" data-action="edit"><i data-lucide="pencil"></i></button>
+            <button type="button" class="pic-item-btn del" title="Hapus PIC" data-action="delete"><i data-lucide="trash-2"></i></button>
+          </div>
+        </div>
+      `;
+    }).join('');
 
-  if (btnCancelNew && addRowEl) {
-    btnCancelNew.addEventListener('click', () => {
-      addRowEl.style.display = 'none';
-    });
-  }
+    if (window.lucide) lucide.createIcons();
 
-  if (btnSaveNew && newPicInput && selectEl && addRowEl) {
-    const commitNewPic = () => {
-      const added = addMomPicOption(newPicInput.value);
+    if (editingPicName !== null) {
+      const editInput = listEl.querySelector('.pic-combo-edit-input');
+      if (editInput) {
+        editInput.focus();
+        editInput.select();
+        editInput.addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            commitEdit(editingPicName, editInput.value);
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            editingPicName = null;
+            renderComboList();
+          }
+        });
+      }
+    }
+  };
+
+  const commitEdit = (oldName, newName) => {
+    const res = renameMomPicOption(oldName, newName);
+    if (!res.ok) {
+      showToast(res.reason, true);
+      return;
+    }
+    if (selectedPic.toLowerCase() === oldName.toLowerCase()) {
+      setSelectedPic(res.value);
+    }
+    editingPicName = null;
+    renderComboList();
+    renderAll(document.getElementById('globalSearch').value);
+    showToast(`PIC diperbarui menjadi "${res.value}".`);
+  };
+
+  const renderComboFooter = () => {
+    if (!isAddingNew) {
+      footerEl.innerHTML = `
+        <button type="button" class="pic-combo-add-trigger" id="btnStartAddPicInDropdown">
+          <i data-lucide="plus"></i>
+          <span>Tambah PIC baru</span>
+        </button>
+      `;
+      if (window.lucide) lucide.createIcons();
+      footerEl.querySelector('#btnStartAddPicInDropdown')?.addEventListener('click', () => {
+        isAddingNew = true;
+        renderComboFooter();
+        requestAnimationFrame(() => {
+          const inp = footerEl.querySelector('#momNewPicInput');
+          if (inp) {
+            inp.value = searchQuery.trim();
+            inp.focus();
+          }
+        });
+      });
+      return;
+    }
+
+    footerEl.innerHTML = `
+      <div class="pic-combo-add-form">
+        <input type="text" id="momNewPicInput" placeholder="Nama PIC baru..." />
+        <button type="button" class="btn-primary btn-sm" id="btnSaveNewMomPic">Simpan</button>
+        <button type="button" class="btn-secondary btn-sm" id="btnCancelNewMomPic">Batal</button>
+      </div>
+    `;
+    const newInput = footerEl.querySelector('#momNewPicInput');
+    const commitAdd = () => {
+      const added = addMomPicOption(newInput.value);
       if (!added) {
         showToast('Nama PIC baru tidak boleh kosong.', true);
-        newPicInput.focus();
+        newInput.focus();
         return;
       }
-      const existsInSelect = Array.from(selectEl.options).some(opt => opt.value === added);
-      if (!existsInSelect) {
-        const opt = document.createElement('option');
-        opt.value = added;
-        opt.textContent = added;
-        selectEl.appendChild(opt);
-      }
-      selectEl.value = added;
-      addRowEl.style.display = 'none';
-      showToast(`PIC "${added}" ditambahkan ke dropdown.`);
+      setSelectedPic(added);
+      searchQuery = '';
+      if (searchInput) searchInput.value = '';
+      isAddingNew = false;
+      renderComboFooter();
+      renderComboList();
+      closeCombo();
+      showToast(`PIC "${added}" ditambahkan & dipilih.`);
     };
-    btnSaveNew.addEventListener('click', commitNewPic);
-    newPicInput.addEventListener('keydown', e => {
+    footerEl.querySelector('#btnSaveNewMomPic')?.addEventListener('click', commitAdd);
+    footerEl.querySelector('#btnCancelNewMomPic')?.addEventListener('click', () => {
+      isAddingNew = false;
+      renderComboFooter();
+    });
+    newInput?.addEventListener('keydown', e => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        commitNewPic();
+        commitAdd();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        isAddingNew = false;
+        renderComboFooter();
       }
     });
-  }
+  };
+
+  triggerEl.addEventListener('click', () => {
+    if (comboEl.classList.contains('open')) closeCombo();
+    else openCombo();
+  });
+
+  searchInput.addEventListener('input', () => {
+    searchQuery = searchInput.value;
+    renderComboList();
+  });
+
+  listEl.addEventListener('click', e => {
+    const itemEl = e.target.closest('.pic-combo-item');
+    if (!itemEl) return;
+    const picName = itemEl.dataset.pic;
+    const actionBtn = e.target.closest('[data-action]');
+
+    if (actionBtn) {
+      e.stopPropagation();
+      const action = actionBtn.dataset.action;
+      if (action === 'edit') {
+        editingPicName = picName;
+        renderComboList();
+      } else if (action === 'cancel-edit') {
+        editingPicName = null;
+        renderComboList();
+      } else if (action === 'save-edit') {
+        const editInput = itemEl.querySelector('.pic-combo-edit-input');
+        commitEdit(picName, editInput ? editInput.value : '');
+      } else if (action === 'delete') {
+        if (!confirm(`Hapus PIC "${picName}" dari daftar dropdown?`)) return;
+        const ok = deleteMomPicOption(picName);
+        if (ok) {
+          if (selectedPic.toLowerCase() === picName.toLowerCase()) {
+            setSelectedPic('');
+          }
+          renderComboList();
+          showToast(`PIC "${picName}" dihapus dari daftar.`);
+        }
+      }
+      return;
+    }
+
+    if (itemEl.classList.contains('editing')) return;
+    setSelectedPic(picName);
+    closeCombo();
+  });
+
+  // Tutup dropdown saat klik di luar area combo
+  const handleOutsideClick = (ev) => {
+    if (!document.body.contains(comboEl)) {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      return;
+    }
+    if (!comboEl.contains(ev.target)) {
+      closeCombo();
+    }
+  };
+  document.addEventListener('mousedown', handleOutsideClick);
+
+  renderComboList();
+  renderComboFooter();
 
   form.onsubmit = ev => {
     ev.preventDefault();
@@ -2394,6 +2624,7 @@ window.openMomPointModal = function(categoryId, itemId = null) {
 
     if (!topic || !pic) {
       showToast('Topik dan PIC wajib diisi.', true);
+      if (!pic) openCombo();
       return;
     }
 
@@ -2430,7 +2661,6 @@ window.openMomPointModal = function(categoryId, itemId = null) {
   };
 
   document.getElementById('modalBackdrop').classList.add('open');
-  // Focus the main field so users can start typing immediately.
   requestAnimationFrame(() => form.querySelector('[name="topic"]')?.focus());
 };
 
