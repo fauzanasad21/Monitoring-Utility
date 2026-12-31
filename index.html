@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=13.3" />
+  <link rel="stylesheet" href="style.css?v=13.4" />
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -187,6 +187,11 @@
           <button class="nav-item" data-view="team">
             <i data-lucide="users"></i>
             <span>Tim & Vendor PIC</span>
+            <i data-lucide="chevron-right" class="nav-arrow"></i>
+          </button>
+          <button class="nav-item" data-view="mom">
+            <i data-lucide="clipboard-check"></i>
+            <span>Minutes of Meeting</span>
             <i data-lucide="chevron-right" class="nav-arrow"></i>
           </button>
 
@@ -564,6 +569,45 @@
             <div class="team-grid" id="teamGrid"></div>
           </div>
         </section>
+
+        <!-- VIEW: MINUTES OF MEETING -->
+        <section id="view-mom" class="view-section">
+          <div class="glass-card mom-card">
+            <div class="card-header mom-header">
+              <div class="card-title">
+                <i data-lucide="clipboard-check"></i>
+                <div>
+                  <h3>Minutes of Meeting (MoM)</h3>
+                  <p class="mom-subtitle">Monitoring pembahasan, PIC, dan tindak lanjut hasil rapat.</p>
+                </div>
+              </div>
+              <div class="mom-header-actions">
+                <button type="button" class="btn-secondary" id="btnOpenMomExportModal">
+                  <i data-lucide="file-down"></i> Export MoM
+                </button>
+                <button type="button" class="btn-primary" id="btnAddMomPoint">
+                  <i data-lucide="plus"></i> Tambah Poin
+                </button>
+              </div>
+            </div>
+            <div id="momTabs" class="mom-tabs" role="tablist" aria-label="Kategori MoM"></div>
+            <div id="momSummaryBar" class="mom-summary-bar"></div>
+            <div class="mom-toolbar">
+              <label class="mom-filter-label" for="filterMomStatus">Filter Status</label>
+              <select id="filterMomStatus" class="mom-status-filter">
+                <option value="ALL">Semua Status</option>
+                <option value="Open">Open</option>
+                <option value="Closed">Closed</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table mom-table">
+                <thead><tr><th style="width:56px;">No</th><th>Topik / Pembahasan</th><th style="width:190px;">PIC</th><th style="width:110px;">Status</th><th style="width:190px;">Aksi</th></tr></thead>
+                <tbody id="momTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -697,6 +741,34 @@
     </div>
   </div>
 
-  <script src="app.js?v=13.3.4"></script>
+  <!-- MODAL EXPORT MINUTES OF MEETING -->
+  <div class="modal-backdrop" id="momExportModalBackdrop">
+    <div class="modal-card modal-export">
+      <div class="modal-header">
+        <div>
+          <h3>Export Minutes of Meeting (.xlsx)</h3>
+          <p style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">Pilih kategori MoM yang ingin diekspor. Setiap kategori dibuat menjadi sheet tersendiri disertai sheet ringkasan.</p>
+        </div>
+        <button type="button" id="momExportModalClose" aria-label="Tutup"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="mom-export-toolbar">
+          <div class="mom-export-select-actions">
+            <button type="button" class="btn-secondary" id="btnMomExportSelectAll">Pilih Semua</button>
+            <button type="button" class="btn-secondary" id="btnMomExportActiveOnly">Kategori Aktif</button>
+            <button type="button" class="btn-secondary" id="btnMomExportClearAll">Kosongkan</button>
+          </div>
+          <span id="momExportSelectedCount" class="mom-export-count">0 dipilih</span>
+        </div>
+        <div id="momExportList" class="export-contract-grid mom-export-list"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="closeMomExportModal()">Batal</button>
+          <button type="button" class="btn-primary" id="btnMomExportConfirm"><i data-lucide="file-down"></i> Download Excel (.xlsx)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=13.4"></script>
 </body>
 </html>

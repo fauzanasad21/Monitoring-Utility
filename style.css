@@ -868,3 +868,48 @@ body {
     align-items: flex-start;
   }
 }
+
+
+/* ==================== MINUTES OF MEETING (MoM) ==================== */
+.mom-card { overflow: hidden; }
+.mom-header { align-items: center; gap: 14px; flex-wrap: wrap; }
+.mom-header .card-title { min-width: 220px; }
+.mom-subtitle { margin: 4px 0 0; color: var(--text-muted); font-size: .76rem; font-weight: 500; }
+.mom-header-actions, .mom-export-select-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.mom-header-actions button { display:inline-flex; align-items:center; gap:6px; }
+.mom-tabs { display:flex; gap:8px; overflow-x:auto; padding: 4px 2px 12px; scrollbar-width:thin; }
+.mom-tab { display:inline-flex; align-items:center; gap:9px; flex:0 0 auto; border:1px solid var(--border-color); border-radius:10px; padding:9px 12px; background:var(--surface-2, var(--card-bg)); color:var(--text-muted); font:inherit; font-size:.76rem; font-weight:700; cursor:pointer; transition:.18s ease; }
+.mom-tab:hover { border-color:var(--cyan); color:var(--text-main); }
+.mom-tab.active { color:var(--cyan); border-color:var(--cyan); background:rgba(6,182,212,.09); }
+.mom-tab-badge { display:inline-flex; align-items:center; justify-content:center; min-width:21px; height:21px; padding:0 6px; border-radius:20px; background:rgba(245,158,11,.16); color:var(--amber, #d97706); font-size:.67rem; font-weight:800; }
+.mom-tab-badge.zero { background:rgba(16,185,129,.12); color:var(--emerald, #10b981); }
+.mom-summary-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:13px 15px; margin:2px 0 14px; border:1px solid var(--border-color); border-radius:12px; background:rgba(127,127,127,.045); }
+.mom-summary-title { display:flex; align-items:center; gap:8px; color:var(--text-main); font-weight:800; font-size:.9rem; }
+.mom-summary-stats { display:flex; gap:7px; flex-wrap:wrap; }
+.mom-toolbar { display:flex; align-items:center; justify-content:flex-end; gap:9px; margin:0 0 10px; }
+.mom-filter-label { color:var(--text-muted); font-size:.75rem; font-weight:700; }
+.mom-status-filter { min-width:145px; }
+.mom-table { min-width:760px; }
+.mom-topic-text { color:var(--text-main); font-weight:700; line-height:1.5; white-space:normal; }
+.mom-topic-meta { color:var(--text-muted); font-size:.7rem; line-height:1.5; margin-top:5px; white-space:normal; }
+.mom-empty-state { text-align:center; padding:34px 16px !important; color:var(--text-muted); }
+.mom-empty-state strong, .mom-empty-state span { display:block; }
+.mom-empty-state span { margin-top:7px; }
+.mom-actions-cell { display:flex; align-items:center; gap:6px; white-space:nowrap; }
+.btn-mom-close { display:inline-flex; align-items:center; gap:5px; border:1px solid rgba(16,185,129,.35); border-radius:7px; padding:6px 9px; background:rgba(16,185,129,.1); color:var(--emerald, #10b981); font:inherit; font-size:.69rem; font-weight:800; cursor:pointer; }
+.btn-mom-close:hover { background:rgba(16,185,129,.18); }
+.btn-mom-close.reopen { border-color:rgba(245,158,11,.35); background:rgba(245,158,11,.1); color:var(--amber, #d97706); }
+.mom-row-closed .mom-topic-text { color:var(--text-muted); text-decoration:line-through; text-decoration-color:rgba(16,185,129,.55); }
+.mom-row-closed td { opacity:.82; }
+.mom-export-toolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+.mom-export-count { color:var(--cyan); font-size:.75rem; font-weight:800; white-space:nowrap; }
+.mom-export-list { max-height: min(48vh, 440px); overflow:auto; }
+@media (max-width:700px) {
+  .mom-header { align-items:flex-start; }
+  .mom-header-actions { width:100%; }
+  .mom-header-actions button { flex:1; justify-content:center; }
+  .mom-summary-bar { align-items:flex-start; }
+  .mom-toolbar { justify-content:space-between; }
+  .mom-export-select-actions { width:100%; }
+  .mom-export-select-actions button { flex:1; }
+}
