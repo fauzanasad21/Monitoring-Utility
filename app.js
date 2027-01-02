@@ -3277,9 +3277,18 @@ window.renderPrMrpView = function renderPrMrpView(globalQ = '') {
         <td>${metaSub}</td>
         <td style="white-space:nowrap;">${it.poNumber ? `<strong>${escapeHtml(it.poNumber)}</strong>` : '-'}</td>
         <td style="white-space:nowrap;font-weight:600;">${valText}</td>
-        <td><span class="pill ${stBadge.cls}">${stBadge.text}</span></td>
+        <td>
+          <select class="prmrp-inline-status ${getPrMrpStatusSelectClass(it.status)}" onchange="window.updatePrMrpStatusInline('${escapeHtml(it.id)}', this.value)" title="Ubah status (otomatis sync ke Google Sheets jika terhubung)">
+            <option value="Belum Rilis" ${(it.status || 'Belum Rilis') === 'Belum Rilis' ? 'selected' : ''}>Belum Rilis</option>
+            <option value="Sudah Rilis" ${it.status === 'Sudah Rilis' ? 'selected' : ''}>Sudah Rilis</option>
+            <option value="RFQ" ${it.status === 'RFQ' ? 'selected' : ''}>RFQ</option>
+            <option value="PO" ${it.status === 'PO' ? 'selected' : ''}>PO</option>
+            <option value="Done" ${it.status === 'Done' ? 'selected' : ''}>Done</option>
+          </select>
+        </td>
         <td>
           <div style="display:flex;gap:5px;white-space:nowrap;">
+            ${it.fileUrl ? `<a class="btn-icon-sm" href="${escapeHtml(it.fileUrl)}" target="_blank" rel="noopener noreferrer" title="Buka Foto / PDF PR di Drive"><i data-lucide="external-link"></i></a>` : ''}
             <button type="button" class="btn-icon-sm" title="Edit Item" onclick="openPrMrpModal('${escapeHtml(it.id)}')">
               <i data-lucide="pencil"></i>
             </button>
@@ -4323,5 +4332,281 @@ initApp();
     document.addEventListener('DOMContentLoaded', initHk3);
   } else {
     initHk3();
+  }
+})();
+
+
+/* ==================== PR / MRP GOOGLE SHEETS AUTO-SYNC ==================== */
+const PRMRP_SYNC_CONFIG_KEY = 'uem_prmrp_sheets_config_v1';
+let prMrpSyncTimer = null;
+let prMrpSyncInFlight = false;
+
+function getPrMrpSyncConfig() {
+  try {
+    const raw = localStorage.getItem(PRMRP_SYNC_CONFIG_KEY);
+    if (!raw) return { url: '', autoSync: true, intervalSec: 45, lastSync: '' };
+    const parsed = JSON.parse(raw);
+    return {
+      url: String(parsed.url || '').trim(),
+      autoSync: parsed.autoSync !== false,
+      intervalSec: Math.max(15, Number(parsed.intervalSec) || 45),
+      lastSync: String(parsed.lastSync || '')
+    };
+  } catch (e) {
+    return { url: '', autoSync: true, intervalSec: 45, lastSync: '' };
+  }
+}
+
+function savePrMrpSyncConfigLocal(cfg) {
+  localStorage.setItem(PRMRP_SYNC_CONFIG_KEY, JSON.stringify(cfg));
+}
+
+function getPrMrpStatusSelectClass(status) {
+  switch (status) {
+    case 'Done': return 'is-done';
+    case 'PO': return 'is-po';
+    case 'RFQ': return 'is-rfq';
+    case 'Sudah Rilis': return 'is-rilis';
+    default: return 'is-open';
+  }
+}
+
+function updatePrMrpSyncUI(state = 'idle', message = '') {
+  const dot = document.getElementById('prMrpSyncDot');
+  const textEl = document.getElementById('prMrpSyncStatusText');
+  const timeEl = document.getElementById('prMrpSyncLastTime');
+  const cfg = getPrMrpSyncConfig();
+
+  if (dot) {
+    dot.className = 'prmrp-sync-dot';
+    if (state === 'online') dot.classList.add('is-online');
+    else if (state === 'syncing') dot.classList.add('is-syncing');
+    else if (state === 'error') dot.classList.add('is-error');
+  }
+  if (textEl) {
+    if (message) {
+      textEl.innerHTML = message;
+    } else if (!cfg.url) {
+      textEl.innerHTML = 'Google Sheets belum terhubung. Klik <strong>Koneksi</strong> untuk menempelkan URL Web App Apps Script.';
+    } else {
+      textEl.innerHTML = cfg.autoSync
+        ? `Terhubung ke <strong>DATABASE_PR</strong> • Auto-sync tiap <strong>${cfg.intervalSec} detik</strong>`
+        : 'Terhubung ke <strong>DATABASE_PR</strong> • Auto-sync nonaktif';
+    }
+  }
+  if (timeEl) {
+    timeEl.textContent = cfg.lastSync ? `Sync terakhir: ${cfg.lastSync}` : '';
+  }
+}
+
+window.openPrMrpSyncModal = function() {
+  const cfg = getPrMrpSyncConfig();
+  const urlEl = document.getElementById('prMrpSyncUrlInput');
+  const autoEl = document.getElementById('prMrpSyncAutoCheck');
+  const intEl = document.getElementById('prMrpSyncIntervalSelect');
+  if (urlEl) urlEl.value = cfg.url;
+  if (autoEl) autoEl.checked = cfg.autoSync;
+  if (intEl) intEl.value = String(cfg.intervalSec);
+  const backdrop = document.getElementById('prMrpSyncModalBackdrop');
+  if (backdrop) backdrop.classList.add('open');
+  if (window.lucide) lucide.createIcons();
+};
+
+window.closePrMrpSyncModal = function() {
+  const backdrop = document.getElementById('prMrpSyncModalBackdrop');
+  if (backdrop) backdrop.classList.remove('open');
+};
+
+window.savePrMrpSyncConfig = async function() {
+  const url = (document.getElementById('prMrpSyncUrlInput')?.value || '').trim();
+  const autoSync = Boolean(document.getElementById('prMrpSyncAutoCheck')?.checked);
+  const intervalSec = Number(document.getElementById('prMrpSyncIntervalSelect')?.value || 45);
+  if (url && !/^https:\/\/script\.google\.com\//i.test(url)) {
+    if (typeof showToast === 'function') showToast('URL harus berupa Web App Google Apps Script (https://script.google.com/...).', true);
+    return;
+  }
+  const prev = getPrMrpSyncConfig();
+  savePrMrpSyncConfigLocal({ url, autoSync, intervalSec, lastSync: prev.lastSync });
+  closePrMrpSyncModal();
+  restartPrMrpAutoSync();
+  if (url) {
+    await window.syncPrMrpFromSheets({ silent: false });
+  } else {
+    updatePrMrpSyncUI('idle');
+  }
+};
+
+window.disconnectPrMrpSync = function() {
+  savePrMrpSyncConfigLocal({ url: '', autoSync: false, intervalSec: 45, lastSync: '' });
+  restartPrMrpAutoSync();
+  closePrMrpSyncModal();
+  updatePrMrpSyncUI('idle');
+  if (typeof showToast === 'function') showToast('Koneksi Google Sheets diputus.');
+};
+
+function mapSheetStatusToApp(rawStatus) {
+  const s = String(rawStatus || '').trim().toLowerCase();
+  if (!s) return 'Belum Rilis';
+  if (s.includes('terima') || s.includes('done') || s.includes('closed') || s.includes('selesai')) return 'Done';
+  if (s === 'po' || s.includes('po ')) return 'PO';
+  if (s === 'cs' || s.includes('rfq') || s.includes('compare')) return 'RFQ';
+  if (s.includes('sudah rilis') || s.includes('approved') || s.includes('rilis')) return 'Sudah Rilis';
+  if (s === 'pr') return 'Belum Rilis';
+  return normalizePrMrpStatus(rawStatus, '');
+}
+
+window.syncPrMrpFromSheets = async function({ silent = true } = {}) {
+  const cfg = getPrMrpSyncConfig();
+  if (!cfg.url) {
+    if (!silent && typeof showToast === 'function') {
+      showToast('Tempelkan URL Web App Apps Script terlebih dahulu.', true);
+      window.openPrMrpSyncModal();
+    }
+    updatePrMrpSyncUI('idle');
+    return false;
+  }
+  if (prMrpSyncInFlight) return false;
+  prMrpSyncInFlight = true;
+  updatePrMrpSyncUI('syncing', 'Menyinkronkan data dari <strong>DATABASE_PR</strong>...');
+
+  try {
+    const sep = cfg.url.includes('?') ? '&' : '?';
+    const res = await fetch(`${cfg.url}${sep}t=${Date.now()}`, { method: 'GET', cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const payload = await res.json();
+    if (!payload || !payload.ok || !Array.isArray(payload.items)) {
+      throw new Error(payload?.error || 'Format JSON dari Apps Script tidak sesuai.');
+    }
+
+    ensurePrMrpState();
+    const keepNonSheet = appState.prMrp.filter(x => x.source !== 'gsheets');
+    const mapped = payload.items.map(r => {
+      const notes = [r.catatan1, r.catatan2].filter(Boolean).join(' • ');
+      return {
+        id: `gs-${r.rowIndex || r.nomorPR || Math.random().toString(36).slice(2, 8)}`,
+        source: 'gsheets',
+        sheetRowIndex: Number(r.rowIndex) || null,
+        type: 'PR',
+        docNo: String(r.nomorPR || '-').trim(),
+        itemNo: '',
+        materialCode: '',
+        description: String(r.description || '-').trim(),
+        qty: '',
+        uom: '',
+        reqDate: parseExcelDateToIso(r.tanggal || ''),
+        pgrp: '',
+        tjo: '',
+        poNumber: '',
+        totalValue: 0,
+        status: mapSheetStatusToApp(r.status),
+        rawSheetStatus: String(r.status || ''),
+        fileUrl: String(r.linkFoto || '').trim(),
+        createdBy: '',
+        note: notes
+      };
+    });
+
+    appState.prMrp = [...mapped, ...keepNonSheet];
+    if (typeof saveState === 'function') saveState();
+
+    const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    savePrMrpSyncConfigLocal({ ...cfg, lastSync: nowTime });
+    updatePrMrpSyncUI('online');
+    if (typeof renderPrMrpView === 'function') {
+      renderPrMrpView((document.getElementById('globalSearch') || {}).value?.trim().toLowerCase() || '');
+    }
+    if (window.lucide) lucide.createIcons();
+    if (!silent && typeof showToast === 'function') {
+      showToast(`Berhasil sync ${mapped.length} baris PR dari Google Sheets.`);
+    }
+    return true;
+  } catch (err) {
+    console.error('PR/MRP Sheets sync error:', err);
+    updatePrMrpSyncUI('error', `Gagal sync ke Sheets: ${err.message}`);
+    if (!silent && typeof showToast === 'function') {
+      showToast(`Gagal sync Google Sheets: ${err.message}`, true);
+    }
+    return false;
+  } finally {
+    prMrpSyncInFlight = false;
+  }
+};
+
+window.updatePrMrpStatusInline = async function(itemId, newStatus) {
+  ensurePrMrpState();
+  const it = appState.prMrp.find(x => x.id === itemId);
+  if (!it) return;
+  it.status = newStatus;
+  if (typeof saveState === 'function') saveState();
+  if (typeof renderPrMrpView === 'function') {
+    renderPrMrpView((document.getElementById('globalSearch') || {}).value?.trim().toLowerCase() || '');
+  }
+  if (window.lucide) lucide.createIcons();
+
+  const cfg = getPrMrpSyncConfig();
+  if (it.source === 'gsheets' && it.sheetRowIndex && cfg.url) {
+    try {
+      const sheetStatusMap = {
+        'Belum Rilis': 'PR',
+        'Sudah Rilis': 'Sudah Rilis',
+        'RFQ': 'CS',
+        'PO': 'PO',
+        'Done': 'Terima Barang'
+      };
+      const payload = {
+        action: 'update',
+        rowIndex: it.sheetRowIndex,
+        status: sheetStatusMap[newStatus] || newStatus
+      };
+      // text/plain avoids CORS preflight on Google Apps Script Web App
+      await fetch(cfg.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      if (typeof showToast === 'function') showToast(`Status ${it.docNo} diupdate ke ${newStatus} & dikirim ke Sheets.`);
+    } catch (err) {
+      if (typeof showToast === 'function') showToast(`Update lokal berhasil, gagal kirim ke Sheets: ${err.message}`, true);
+    }
+  } else if (typeof showToast === 'function') {
+    showToast(`Status ${it.docNo} diubah ke ${newStatus}.`);
+  }
+};
+
+function restartPrMrpAutoSync() {
+  if (prMrpSyncTimer) {
+    clearInterval(prMrpSyncTimer);
+    prMrpSyncTimer = null;
+  }
+  const cfg = getPrMrpSyncConfig();
+  if (cfg.url && cfg.autoSync) {
+    prMrpSyncTimer = setInterval(() => {
+      if (!document.hidden) window.syncPrMrpFromSheets({ silent: true });
+    }, cfg.intervalSec * 1000);
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    const cfg = getPrMrpSyncConfig();
+    if (cfg.url && cfg.autoSync) {
+      window.syncPrMrpFromSheets({ silent: true });
+    }
+  }
+});
+
+(function initPrMrpSheetsSync() {
+  const boot = () => {
+    const cfg = getPrMrpSyncConfig();
+    updatePrMrpSyncUI(cfg.url ? 'online' : 'idle');
+    restartPrMrpAutoSync();
+    if (cfg.url && cfg.autoSync) {
+      window.syncPrMrpFromSheets({ silent: true });
+    }
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 500));
+  } else {
+    setTimeout(boot, 500);
   }
 })();

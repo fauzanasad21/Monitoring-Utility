@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=14.12" />
+  <link rel="stylesheet" href="style.css?v=14.13" />
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
@@ -566,6 +566,12 @@
                 </div>
               </div>
               <div class="prmrp-header-actions">
+                <button type="button" class="btn-secondary" id="btnPrMrpSync" onclick="if(window.syncPrMrpFromSheets) window.syncPrMrpFromSheets({ silent: false });" title="Sinkronkan sekarang dengan Google Sheets">
+                  <i data-lucide="refresh-cw"></i> Sync Sheets
+                </button>
+                <button type="button" class="btn-secondary" id="btnPrMrpSyncConfig" onclick="if(window.openPrMrpSyncModal) window.openPrMrpSyncModal();" title="Pengaturan koneksi Google Sheets">
+                  <i data-lucide="settings-2"></i> Koneksi
+                </button>
                 <button type="button" class="btn-secondary" id="btnPrMrpTemplate" onclick="if(window.downloadPrMrpTemplate) window.downloadPrMrpTemplate();">
                   <i data-lucide="file-spreadsheet"></i> Template
                 </button>
@@ -579,6 +585,14 @@
                   <i data-lucide="plus"></i> Tambah Item
                 </button>
               </div>
+            </div>
+
+            <div class="prmrp-sync-bar" id="prMrpSyncBar">
+              <div class="prmrp-sync-status">
+                <span class="prmrp-sync-dot" id="prMrpSyncDot"></span>
+                <span id="prMrpSyncStatusText">Google Sheets belum terhubung. Klik <strong>Koneksi</strong> untuk menempelkan URL Web App Apps Script.</span>
+              </div>
+              <span class="prmrp-sync-meta" id="prMrpSyncLastTime"></span>
             </div>
 
             <div class="prmrp-summary-grid" id="prMrpSummaryBar"></div>
@@ -1029,6 +1043,51 @@
     <div class="hk3-lb-counter" id="hk3LightboxCounter">1 / 1</div>
   </div>
 
-  <script src="app.js?v=14.12"></script>
+
+  <!-- ==================== MODAL KONEKSI GOOGLE SHEETS PR ==================== -->
+  <div class="modal-backdrop" id="prMrpSyncModalBackdrop" onclick="if(event.target===this && window.closePrMrpSyncModal) window.closePrMrpSyncModal();">
+    <div class="modal-card" style="max-width:520px;">
+      <div class="modal-header">
+        <div>
+          <h3>Koneksi Google Sheets (DATABASE_PR)</h3>
+          <p style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">Sinkronisasi otomatis dua arah via Google Apps Script Web App</p>
+        </div>
+        <button type="button" onclick="if(window.closePrMrpSyncModal) window.closePrMrpSyncModal();"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:0.8rem;font-weight:600;">
+          Web App URL Apps Script
+          <input type="url" id="prMrpSyncUrlInput" class="glass-input" placeholder="https://script.google.com/macros/s/.../exec" />
+        </label>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.8rem;cursor:pointer;">
+            <input type="checkbox" id="prMrpSyncAutoCheck" checked />
+            Auto-sync otomatis tanpa klik
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:0.78rem;color:var(--text-muted);">
+            Interval
+            <select id="prMrpSyncIntervalSelect" class="glass-select" style="padding:4px 8px;">
+              <option value="30">30 detik</option>
+              <option value="45" selected>45 detik</option>
+              <option value="60">60 detik</option>
+              <option value="120">2 menit</option>
+            </select>
+          </label>
+        </div>
+        <div id="prMrpSyncTestInfo" style="font-size:0.75rem;color:var(--text-muted);line-height:1.45;">
+          URL disimpan di browser perangkat ini. Pastikan deployment Web App diset ke <strong>Execute as: Me</strong> dan <strong>Who has access: Anyone</strong>.
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-top:4px;">
+          <button type="button" class="btn-secondary" onclick="if(window.disconnectPrMrpSync) window.disconnectPrMrpSync();" style="color:#f87171;">Putuskan</button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn-secondary" onclick="if(window.closePrMrpSyncModal) window.closePrMrpSyncModal();">Batal</button>
+            <button type="button" class="btn-primary" onclick="if(window.savePrMrpSyncConfig) window.savePrMrpSyncConfig();">Simpan &amp; Sync</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=14.13"></script>
 </body>
 </html>
