@@ -2789,7 +2789,7 @@ window.renderMomExportList = function() {
     const filtered = filterMomItemsByExportStatus(allItems, statusFilter);
     const openCount = allItems.filter(it => (it.status || 'Open') !== 'Closed').length;
     const closedCount = allItems.length - openCount;
-    const isChecked = hasExisting ? prevChecked.has(cat.id) : true;
+    const isChecked = hasExisting ? prevChecked.has(cat.id) : false;
     const countLabel = statusFilter === 'all'
       ? `${allItems.length} poin • ${openCount} Open • ${closedCount} Closed`
       : statusFilter === 'open'
@@ -2857,41 +2857,58 @@ window.exportMomToExcel = function() {
     .replace(/\r\n/g, '\n')
     .replace(/\r/g, '\n');
 
-  const estimateRowHeight = (topicText, colWidthChars = 52) => {
-    const lines = normalizeExcelText(topicText).split('\n');
-    let visualLines = 0;
-    lines.forEach(line => {
-      const len = line.length;
-      visualLines += Math.max(1, Math.ceil(len / Math.max(10, colWidthChars - 4)));
-    });
-    return Math.max(20, visualLines * 15 + 6);
+  const estimateRowHeight = (topicText, picText = '', topicWidth = 58, picWidth = 26) => {
+    const countLines = (txt, width) => {
+      const lines = normalizeExcelText(txt).split('\n');
+      let visual = 0;
+      lines.forEach(line => {
+        visual += Math.max(1, Math.ceil(line.length / Math.max(10, width - 5)));
+      });
+      return visual;
+    };
+    const maxLines = Math.max(countLines(topicText, topicWidth), countLines(picText, picWidth));
+    return Math.max(24, maxLines * 15.5 + 10);
   };
 
   let grandTotal = 0;
+
+  const fontName = 'Calibri';
+  const borderColor = 'CBD5E1';
+  const outerColor = '94A3B8';
+  const makeBorder = (isFirstCol, isLastCol, isTopEdge, isBottomEdge, customColor) => ({
+    top:    { style: isTopEdge ? 'medium' : 'thin', color: { rgb: customColor || borderColor } },
+    bottom: { style: isBottomEdge ? 'medium' : 'thin', color: { rgb: customColor || borderColor } },
+    left:   { style: isFirstCol ? 'medium' : 'thin', color: { rgb: isFirstCol ? outerColor : borderColor } },
+    right:  { style: isLastCol ? 'medium' : 'thin', color: { rgb: isLastCol ? outerColor : borderColor } }
+  });
 
   // One neat sheet per selected MoM category (without Ringkasan sheet)
   selectedCats.forEach(cat => {
     const items = filterMomItemsByExportStatus(appState.mom[cat.id] || [], statusFilter);
     grandTotal += items.length;
+    const openCnt = items.filter(it => (it.status || 'Open') !== 'Closed').length;
+    const closedCnt = items.length - openCnt;
 
     const sheetRows = [
-      [`${cat.name.toUpperCase()} — PT Indofood CBP Sukses Makmur Tbk (FID Purwakarta)`],
-      [`Export: ${formatIndoDate(todayStr)} • Filter: ${statusFilterLabel} • Total: ${items.length} poin`],
+      [`MINUTES OF MEETING — ${cat.name.toUpperCase()}`],
+      [`PT Indofood CBP Sukses Makmur Tbk (FID Purwakarta)   |   Export: ${formatIndoDate(todayStr)}   |   Filter: ${statusFilterLabel}   |   Total: ${items.length} poin (${openCnt} Open, ${closedCnt} Closed)`],
       [],
       ['No', 'Topik', 'PIC', 'Status']
     ];
 
     const rowHeights = [
-      { hpt: 24 },
-      { hpt: 18 },
+      { hpt: 32 },
+      { hpt: 20 },
       { hpt: 10 },
-      { hpt: 22 }
+      { hpt: 26 }
     ];
 
     if (items.length === 0) {
-      const emptyMsg = statusFilter === 'all' ? '(Belum ada poin MoM)' : `(Tidak ada poin MoM dengan status ${statusFilterLabel})`;
-      sheetRows.push(['-', emptyMsg, '-', '-']);
-      rowHeights.push({ hpt: 20 });
+      const emptyMsg = statusFilter === 'all'
+        ? 'Belum ada poin MoM pada kategori ini.'
+        : `Tidak ada poin MoM dengan status ${statusFilterLabel}.`;
+      sheetRows.push([emptyMsg, '', '', '']);
+      rowHeights.push({ hpt: 28 });
     } else {
       items.forEach((it, i) => {
         const isClosed = (it.status || 'Open') === 'Closed';
@@ -2903,65 +2920,123 @@ window.exportMomToExcel = function() {
           picText,
           isClosed ? 'Closed' : 'Open'
         ]);
-        rowHeights.push({ hpt: estimateRowHeight(topicText, 52) });
+        rowHeights.push({ hpt: estimateRowHeight(topicText, picText, 58, 26) });
       });
     }
 
     const ws = XLSX.utils.aoa_to_sheet(sheetRows);
     ws['!cols'] = [
-      { wch: 6 },
-      { wch: 52 },
-      { wch: 24 },
-      { wch: 12 }
+      { wch: 7 },
+      { wch: 58 },
+      { wch: 26 },
+      { wch: 14 }
     ];
     ws['!rows'] = rowHeights;
-    ws['!merges'] = [
+
+    const merges = [
       { s: { r: 0, c: 0 }, e: { r: 0, c: 3 } },
       { s: { r: 1, c: 0 }, e: { r: 1, c: 3 } }
     ];
+    if (items.length === 0) {
+      merges.push({ s: { r: 4, c: 0 }, e: { r: 4, c: 3 } });
+    }
+    ws['!merges'] = merges;
     ws['!autofilter'] = { ref: `A4:D${Math.max(4, sheetRows.length)}` };
 
-    // Apply styles & wrapText so Shift+Enter (\n) renders cleanly in Excel
-    const borderThin = {
-      top: { style: 'thin', color: { rgb: 'CBD5E1' } },
-      bottom: { style: 'thin', color: { rgb: 'CBD5E1' } },
-      left: { style: 'thin', color: { rgb: 'CBD5E1' } },
-      right: { style: 'thin', color: { rgb: 'CBD5E1' } }
-    };
-
+    const lastRowIdx = sheetRows.length - 1;
     const range = XLSX.utils.decode_range(ws['!ref']);
+
     for (let R = range.s.r; R <= range.e.r; ++R) {
       for (let C = range.s.c; C <= range.e.c; ++C) {
         const addr = XLSX.utils.encode_cell({ r: R, c: C });
-        if (!ws[addr]) continue;
+        if (!ws[addr]) ws[addr] = { t: 's', v: '' };
 
         if (R === 0) {
           ws[addr].s = {
-            font: { bold: true, sz: 12, color: { rgb: '0F172A' } },
-            alignment: { vertical: 'center', horizontal: 'left' }
+            font: { name: fontName, bold: true, sz: 14, color: { rgb: 'FFFFFF' } },
+            fill: { fgColor: { rgb: '0F172A' } },
+            alignment: { vertical: 'center', horizontal: 'center', wrapText: true },
+            border: {
+              top: { style: 'medium', color: { rgb: '0F172A' } },
+              bottom: { style: 'medium', color: { rgb: '0EA5E9' } },
+              left: { style: 'medium', color: { rgb: '0F172A' } },
+              right: { style: 'medium', color: { rgb: '0F172A' } }
+            }
           };
         } else if (R === 1) {
           ws[addr].s = {
-            font: { italic: true, sz: 10, color: { rgb: '475569' } },
-            alignment: { vertical: 'center', horizontal: 'left' }
+            font: { name: fontName, italic: true, sz: 9.5, color: { rgb: '334155' } },
+            fill: { fgColor: { rgb: 'F1F5F9' } },
+            alignment: { vertical: 'center', horizontal: 'center', wrapText: true },
+            border: {
+              bottom: { style: 'thin', color: { rgb: 'CBD5E1' } },
+              left: { style: 'medium', color: { rgb: '0F172A' } },
+              right: { style: 'medium', color: { rgb: '0F172A' } }
+            }
           };
         } else if (R === 3) {
+          // Table Headers: ALL centered (No, Topik, PIC, Status)
           ws[addr].s = {
-            font: { bold: true, sz: 10, color: { rgb: 'FFFFFF' } },
-            fill: { fgColor: { rgb: '1E293B' } },
-            alignment: { vertical: 'center', horizontal: C === 0 || C === 3 ? 'center' : 'left', wrapText: true },
-            border: borderThin
+            font: { name: fontName, bold: true, sz: 11, color: { rgb: 'FFFFFF' } },
+            fill: { fgColor: { rgb: '1E3A5F' } },
+            alignment: { vertical: 'center', horizontal: 'center', wrapText: true },
+            border: {
+              top: { style: 'medium', color: { rgb: '1E3A5F' } },
+              bottom: { style: 'medium', color: { rgb: '0EA5E9' } },
+              left: { style: C === 0 ? 'medium' : 'thin', color: { rgb: C === 0 ? '1E3A5F' : '334155' } },
+              right: { style: C === 3 ? 'medium' : 'thin', color: { rgb: C === 3 ? '1E3A5F' : '334155' } }
+            }
           };
         } else if (R >= 4) {
-          ws[addr].s = {
-            font: { sz: 10, color: { rgb: '0F172A' } },
-            alignment: {
-              wrapText: true,
-              vertical: 'top',
-              horizontal: C === 0 || C === 3 ? 'center' : 'left'
-            },
-            border: borderThin
-          };
+          if (items.length === 0) {
+            ws[addr].s = {
+              font: { name: fontName, italic: true, sz: 10, color: { rgb: '64748B' } },
+              fill: { fgColor: { rgb: 'F8FAFC' } },
+              alignment: { vertical: 'center', horizontal: 'center', wrapText: true },
+              border: makeBorder(C === 0, C === 3, false, true)
+            };
+          } else {
+            const isOddRow = (R - 4) % 2 === 1;
+            const rowBg = isOddRow ? 'F8FAFC' : 'FFFFFF';
+            const statusVal = String(ws[XLSX.utils.encode_cell({ r: R, c: 3 })]?.v || 'Open');
+            const isClosed = statusVal === 'Closed';
+            const rowH = rowHeights[R]?.hpt || 24;
+            const isMultiLine = rowH > 30;
+
+            let cellFill = rowBg;
+            let fontColor = '0F172A';
+            let isBold = false;
+            let hAlign = 'left';
+            let vAlign = isMultiLine ? 'top' : 'center';
+
+            if (C === 0) {
+              hAlign = 'center';
+              vAlign = 'center';
+              fontColor = '334155';
+              isBold = true;
+            } else if (C === 2) {
+              hAlign = 'center';
+              vAlign = 'center';
+              fontColor = '1E293B';
+            } else if (C === 3) {
+              hAlign = 'center';
+              vAlign = 'center';
+              isBold = true;
+              cellFill = isClosed ? 'DCFCE7' : 'FEF3C7';
+              fontColor = isClosed ? '166534' : '92400E';
+            }
+
+            ws[addr].s = {
+              font: { name: fontName, bold: isBold, sz: 10, color: { rgb: fontColor } },
+              fill: { fgColor: { rgb: cellFill } },
+              alignment: {
+                wrapText: true,
+                vertical: vAlign,
+                horizontal: hAlign
+              },
+              border: makeBorder(C === 0, C === 3, false, R === lastRowIdx)
+            };
+          }
         }
       }
     }
