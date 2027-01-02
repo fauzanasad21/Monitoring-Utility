@@ -3766,6 +3766,13 @@ initApp();
   let hk3NewPhotos = []; // compressed data URLs
   let hk3CurrentId = null;
   let hk3LightboxIdx = 0;
+  let hk3ActivePhotoIdx = 0;
+  window.hk3GetActivePhotoIdx = () => hk3ActivePhotoIdx;
+
+  function getHk3DisplayTitle(c) {
+    const raw = (c && c.title) ? String(c.title) : (c && c.category ? c.category : 'K3');
+    return raw.replace(/^Temuan\s+/i, '').trim();
+  }
 
   function openDb() {
     return new Promise((resolve, reject) => {
@@ -3979,9 +3986,8 @@ initApp();
           <div class="hk3-card-body">
             <div class="hk3-card-top">
               <span class="hk3-cat-badge ${c.category === 'Hygiene' ? 'is-hygiene' : ''}">${escapeHtml(c.category || 'K3')}</span>
-              <span class="hk3-card-date">${formatDateTime(c.updatedAt || c.createdAt)}</span>
             </div>
-            <h4 class="hk3-card-title">${escapeHtml(c.title)}</h4>
+            <h4 class="hk3-card-title">${escapeHtml(getHk3DisplayTitle(c))}</h4>
             ${c.area ? `<div class="hk3-card-area"><i data-lucide="map-pin"></i> ${escapeHtml(c.area)}</div>` : ''}
             ${lastUpdate ? `<div class="hk3-card-last">${escapeHtml(lastUpdate)}</div>` : ''}
           </div>
@@ -4045,7 +4051,7 @@ initApp();
     const now = Date.now();
     const d = new Date(now);
     const dateLabel = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
-    const title = `Temuan ${category} (${dateLabel})`;
+    const title = `${category} (${dateLabel})`;
 
     const newCase = {
       id: 'hk3-' + now + '-' + Math.random().toString(36).slice(2, 7),
@@ -4078,6 +4084,7 @@ initApp();
 
   window.hk3OpenDetail = function (id) {
     hk3CurrentId = id;
+    hk3ActivePhotoIdx = 0;
     renderDetail();
     const modal = document.getElementById('hk3DetailModal');
     if (modal) modal.hidden = false;
@@ -4093,39 +4100,69 @@ initApp();
   function renderDetail() {
     const c = getCurrentCase();
     if (!c) return;
+    const displayTitle = getHk3DisplayTitle(c);
+
     const catBadge = document.getElementById('hk3DetailCatBadge');
     if (catBadge) {
       catBadge.textContent = c.category || 'K3';
       catBadge.className = 'hk3-cat-badge' + (c.category === 'Hygiene' ? ' is-hygiene' : '');
     }
     const titleEl = document.getElementById('hk3DetailTitle');
-    if (titleEl) titleEl.textContent = c.title;
+    if (titleEl) titleEl.textContent = displayTitle;
     const statusSel = document.getElementById('hk3DetailStatus');
     if (statusSel) statusSel.value = c.status || 'Open';
 
-    const metaEl = document.getElementById('hk3DetailMeta');
-    if (metaEl) {
-      metaEl.innerHTML = `
-        ${c.area ? `<span><i data-lucide="map-pin"></i> ${escapeHtml(c.area)}</span>` : ''}
-        <span><i data-lucide="calendar"></i> Dibuat ${formatDateTime(c.createdAt)}</span>
-        <span><i data-lucide="clock"></i> Update ${formatDateTime(c.updatedAt || c.createdAt)}</span>
-      `;
+    const photos = c.photos || [];
+    if (hk3ActivePhotoIdx >= photos.length) hk3ActivePhotoIdx = Math.max(0, photos.length - 1);
+    if (hk3ActivePhotoIdx < 0) hk3ActivePhotoIdx = 0;
+
+    const pCount = document.getElementById('hk3DetailPhotoCount');
+    if (pCount) pCount.textContent = `${photos.length} foto`;
+
+    // Large Stage Image
+    const stageImg = document.getElementById('hk3StageImg');
+    const stageEmpty = document.getElementById('hk3StageEmpty');
+    const stagePrev = document.getElementById('hk3StagePrev');
+    const stageNext = document.getElementById('hk3StageNext');
+    const stageCounter = document.getElementById('hk3StageCounter');
+    const stageZoom = document.getElementById('hk3StageZoomBtn');
+    const stageDel = document.getElementById('hk3StageDelBtn');
+
+    if (photos.length > 0) {
+      if (stageImg) {
+        stageImg.src = photos[hk3ActivePhotoIdx];
+        stageImg.hidden = false;
+      }
+      if (stageEmpty) stageEmpty.hidden = true;
+      if (stagePrev) stagePrev.hidden = photos.length <= 1;
+      if (stageNext) stageNext.hidden = photos.length <= 1;
+      if (stageCounter) {
+        stageCounter.textContent = `${hk3ActivePhotoIdx + 1} / ${photos.length}`;
+        stageCounter.hidden = false;
+      }
+      if (stageZoom) stageZoom.hidden = false;
+      if (stageDel) stageDel.hidden = false;
+    } else {
+      if (stageImg) {
+        stageImg.src = '';
+        stageImg.hidden = true;
+      }
+      if (stageEmpty) stageEmpty.hidden = false;
+      if (stagePrev) stagePrev.hidden = true;
+      if (stageNext) stageNext.hidden = true;
+      if (stageCounter) stageCounter.hidden = true;
+      if (stageZoom) stageZoom.hidden = true;
+      if (stageDel) stageDel.hidden = true;
     }
 
-    const photos = c.photos || [];
-    const pCount = document.getElementById('hk3DetailPhotoCount');
-    if (pCount) pCount.textContent = photos.length;
-
+    // Thumbnail Strip
     const gallery = document.getElementById('hk3DetailGallery');
     if (gallery) {
-      gallery.innerHTML = photos.length
-        ? photos.map((src, i) => `
-            <div class="hk3-gallery-item" onclick="hk3OpenLightbox(${i})">
-              <img src="${src}" alt="Foto ${i + 1}" />
-              <button type="button" class="hk3-remove-photo" onclick="event.stopPropagation(); hk3DeletePhoto(${i})" title="Hapus foto">&times;</button>
-            </div>
-          `).join('')
-        : '<div class="hk3-tl-empty">Belum ada foto. Klik "Tambah Foto" untuk mengunggah.</div>';
+      gallery.innerHTML = photos.map((src, i) => `
+        <div class="hk3-thumb ${i === hk3ActivePhotoIdx ? 'active' : ''}" onclick="hk3SelectPhoto(${i})">
+          <img src="${src}" alt="Foto ${i + 1}" />
+        </div>
+      `).join('');
     }
 
     const timeline = document.getElementById('hk3Timeline');
@@ -4142,6 +4179,18 @@ initApp();
     }
     refreshIcons();
   }
+
+  window.hk3SelectPhoto = function (idx) {
+    hk3ActivePhotoIdx = idx;
+    renderDetail();
+  };
+
+  window.hk3StepStagePhoto = function (step) {
+    const c = getCurrentCase();
+    if (!c || !c.photos || !c.photos.length) return;
+    hk3ActivePhotoIdx = (hk3ActivePhotoIdx + step + c.photos.length) % c.photos.length;
+    renderDetail();
+  };
 
   window.hk3AddPhotosToCurrent = async function (fileList) {
     const c = getCurrentCase();
