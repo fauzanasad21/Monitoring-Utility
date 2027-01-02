@@ -3987,7 +3987,6 @@ initApp();
             <div class="hk3-card-top">
               <span class="hk3-cat-badge ${c.category === 'Hygiene' ? 'is-hygiene' : ''}">${escapeHtml(c.category || 'K3')}</span>
             </div>
-            <h4 class="hk3-card-title">${escapeHtml(getHk3DisplayTitle(c))}</h4>
             ${c.area ? `<div class="hk3-card-area"><i data-lucide="map-pin"></i> ${escapeHtml(c.area)}</div>` : ''}
             ${lastUpdate ? `<div class="hk3-card-last">${escapeHtml(lastUpdate)}</div>` : ''}
           </div>
@@ -4050,8 +4049,7 @@ initApp();
     const category = document.getElementById('hk3InputCategory')?.value || 'K3';
     const now = Date.now();
     const d = new Date(now);
-    const dateLabel = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
-    const title = `${category} (${dateLabel})`;
+    const title = '';
 
     const newCase = {
       id: 'hk3-' + now + '-' + Math.random().toString(36).slice(2, 7),
@@ -4107,8 +4105,7 @@ initApp();
       catBadge.textContent = c.category || 'K3';
       catBadge.className = 'hk3-cat-badge' + (c.category === 'Hygiene' ? ' is-hygiene' : '');
     }
-    const titleEl = document.getElementById('hk3DetailTitle');
-    if (titleEl) titleEl.textContent = displayTitle;
+    // Judul K3 (tanggal) dihapus sesuai permintaan
     const statusSel = document.getElementById('hk3DetailStatus');
     if (statusSel) statusSel.value = c.status || 'Open';
 
@@ -4275,7 +4272,7 @@ initApp();
   window.hk3DeleteCurrentCase = async function () {
     const c = getCurrentCase();
     if (!c) return;
-    if (!confirm(`Hapus kasus "${c.title}" beserta semua fotonya?`)) return;
+    if (!confirm(`Hapus kasus ${c.category || "ini"} beserta semua fotonya?`)) return;
     await dbDelete(c.id);
     hk3Cases = hk3Cases.filter((item) => item.id !== c.id);
     window.hk3CloseDetailModal();

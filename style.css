@@ -2833,3 +2833,70 @@ textarea {
     max-height: 50vh;
   }
 }
+
+/* ==================== HK3 FINAL FIX: CENTERED HUGE SPLIT POPUP ==================== */
+.hk3-modal-backdrop[hidden],
+.hk3-lightbox[hidden] {
+  display: none !important;
+}
+
+.hk3-modal-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9500 !important;
+  background: rgba(2, 6, 23, 0.8) !important;
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow: hidden;
+}
+
+.hk3-modal-lg {
+  max-width: min(1320px, 95vw) !important;
+  width: 100% !important;
+  height: min(88vh, 860px) !important;
+  max-height: calc(100vh - 40px) !important;
+}
+
+.hk3-detail-split {
+  grid-template-columns: minmax(0, 1.7fr) minmax(320px, 380px) !important;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.hk3-stage {
+  background: rgba(2, 6, 23, 0.78);
+  padding: 8px;
+}
+
+.hk3-stage img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  border-radius: 8px;
+}
+
+@media (max-width: 900px) {
+  .hk3-modal-backdrop {
+    overflow-y: auto;
+    align-items: flex-start;
+  }
+  .hk3-modal-lg {
+    height: auto !important;
+    max-height: calc(100vh - 32px) !important;
+    overflow-y: auto;
+  }
+  .hk3-detail-split {
+    grid-template-columns: 1fr !important;
+    overflow: visible;
+  }
+  .hk3-stage {
+    min-height: 280px;
+    max-height: 55vh;
+  }
+}
