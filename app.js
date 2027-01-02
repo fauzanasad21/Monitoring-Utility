@@ -1344,8 +1344,10 @@ function bindControls() {
     const item = TICKER_ITEMS[tickerIndex];
     document.getElementById('tickerText').innerHTML = `<span>${item.text}</span><span class="pill ${item.cls}">${item.badge}</span>`;
   };
-  document.getElementById('tickerPrev').addEventListener('click', () => { tickerIndex = (tickerIndex - 1 + TICKER_ITEMS.length) % TICKER_ITEMS.length; updateTicker(); });
-  document.getElementById('tickerNext').addEventListener('click', () => { tickerIndex = (tickerIndex + 1) % TICKER_ITEMS.length; updateTicker(); });
+  const tickerPrevEl = document.getElementById('tickerPrev');
+  if (tickerPrevEl) tickerPrevEl.addEventListener('click', () => { tickerIndex = (tickerIndex - 1 + TICKER_ITEMS.length) % TICKER_ITEMS.length; updateTicker(); });
+  const tickerNextEl = document.getElementById('tickerNext');
+  if (tickerNextEl) tickerNextEl.addEventListener('click', () => { tickerIndex = (tickerIndex + 1) % TICKER_ITEMS.length; updateTicker(); });
 
   const qaExportBtn = document.getElementById('qaExportReport');
   if (qaExportBtn) qaExportBtn.addEventListener('click', openExportModal);
@@ -1429,8 +1431,8 @@ function bindControls() {
   if (btnAddMom) btnAddMom.addEventListener('click', () => openMomPointModal(activeMomCategoryId, null));
   const btnOpenMomExp = document.getElementById('btnOpenMomExportModal');
   if (btnOpenMomExp) btnOpenMomExp.addEventListener('click', openMomExportModal);
-  const momExpClose = document.getElementById('momExportModalClose');
-  if (momExpClose) momExpClose.addEventListener('click', closeMomExportModal);
+  const momExpStatus = document.getElementById('momExportStatusFilter');
+  if (momExpStatus) momExpStatus.addEventListener('change', renderMomExportList);
   const momExpAll = document.getElementById('btnMomExportSelectAll');
   if (momExpAll) momExpAll.addEventListener('click', () => {
     document.querySelectorAll('.mom-export-cb').forEach(cb => cb.checked = true);
@@ -2764,27 +2766,57 @@ window.deleteMomPoint = function(categoryId, itemId) {
   showToast('Poin MoM dihapus.');
 };
 
-window.openMomExportModal = function() {
+function filterMomItemsByExportStatus(items, statusFilter) {
+  if (statusFilter === 'open') {
+    return items.filter(it => (it.status || 'Open') !== 'Closed');
+  }
+  if (statusFilter === 'closed') {
+    return items.filter(it => (it.status || 'Open') === 'Closed');
+  }
+  return items;
+}
+
+window.renderMomExportList = function() {
   ensureMomState();
   const listEl = document.getElementById('momExportList');
   if (!listEl) return;
+  const statusFilter = document.getElementById('momExportStatusFilter')?.value || 'all';
+  const prevChecked = new Set(Array.from(document.querySelectorAll('.mom-export-cb:checked')).map(cb => cb.value));
+  const hasExisting = document.querySelectorAll('.mom-export-cb').length > 0;
+
   listEl.innerHTML = MOM_CATEGORIES.map(cat => {
-    const items = appState.mom[cat.id] || [];
-    const openCount = items.filter(it => (it.status || 'Open') !== 'Closed').length;
-    const closedCount = items.length - openCount;
+    const allItems = appState.mom[cat.id] || [];
+    const filtered = filterMomItemsByExportStatus(allItems, statusFilter);
+    const openCount = allItems.filter(it => (it.status || 'Open') !== 'Closed').length;
+    const closedCount = allItems.length - openCount;
+    const isChecked = hasExisting ? prevChecked.has(cat.id) : true;
+    const countLabel = statusFilter === 'all'
+      ? `${allItems.length} poin • ${openCount} Open • ${closedCount} Closed`
+      : statusFilter === 'open'
+        ? `${filtered.length} poin Open (dari ${allItems.length} total)`
+        : `${filtered.length} poin Closed (dari ${allItems.length} total)`;
     return `
       <label class="export-check-item">
-        <input type="checkbox" class="mom-export-cb" value="${escapeHtml(cat.id)}" checked onchange="updateMomExportSelectedCount()" />
+        <input type="checkbox" class="mom-export-cb" value="${escapeHtml(cat.id)}" ${isChecked ? 'checked' : ''} onchange="updateMomExportSelectedCount()" />
         <div class="export-check-meta">
           <strong>${escapeHtml(cat.name)}</strong>
-          <span>${items.length} poin • ${openCount} Open • ${closedCount} Closed</span>
+          <span>${countLabel}</span>
         </div>
       </label>
     `;
   }).join('');
   updateMomExportSelectedCount();
+};
+
+window.openMomExportModal = function() {
+  ensureMomState();
+  const statusEl = document.getElementById('momExportStatusFilter');
+  if (statusEl) statusEl.value = 'all';
+  const listEl = document.getElementById('momExportList');
+  if (listEl) listEl.innerHTML = '';
+  renderMomExportList();
   document.getElementById('momExportModalBackdrop').classList.add('open');
-  lucide.createIcons();
+  if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
 };
 
 window.closeMomExportModal = function() {
@@ -2812,6 +2844,10 @@ window.exportMomToExcel = function() {
     return;
   }
 
+  const statusFilter = document.getElementById('momExportStatusFilter')?.value || 'all';
+  const statusFilterLabel = statusFilter === 'open' ? 'Open saja' : statusFilter === 'closed' ? 'Closed saja' : 'Semua (Open & Closed)';
+  const statusSuffix = statusFilter === 'open' ? '_Open' : statusFilter === 'closed' ? '_Closed' : '';
+
   const selectedCats = MOM_CATEGORIES.filter(c => selectedIds.includes(c.id));
   const wb = XLSX.utils.book_new();
   const todayStr = new Date().toISOString().slice(0, 10);
@@ -2819,7 +2855,7 @@ window.exportMomToExcel = function() {
   // Sheet 1: Ringkasan
   const summaryRows = [
     ['MINUTES OF MEETING (MoM) — MONITORING TEKNIK UTILITY PURWAKARTA'],
-    [`Tanggal Export: ${formatIndoDate(todayStr)}`],
+    [`Tanggal Export: ${formatIndoDate(todayStr)} • Filter Status: ${statusFilterLabel}`],
     [],
     ['No', 'Kategori MoM', 'Total Poin', 'Open', 'Closed', 'Persentase Selesai (%)']
   ];
@@ -2827,7 +2863,7 @@ window.exportMomToExcel = function() {
   let grandOpen = 0;
   let grandClosed = 0;
   selectedCats.forEach((cat, idx) => {
-    const items = appState.mom[cat.id] || [];
+    const items = filterMomItemsByExportStatus(appState.mom[cat.id] || [], statusFilter);
     const total = items.length;
     const open = items.filter(it => (it.status || 'Open') !== 'Closed').length;
     const closed = total - open;
@@ -2863,16 +2899,17 @@ window.exportMomToExcel = function() {
 
   // One neat sheet per selected MoM category
   selectedCats.forEach(cat => {
-    const items = appState.mom[cat.id] || [];
+    const items = filterMomItemsByExportStatus(appState.mom[cat.id] || [], statusFilter);
     const sheetRows = [
       [`${cat.name.toUpperCase()} — PT Indofood CBP Sukses Makmur Tbk (FID Purwakarta)`],
-      [`Export: ${formatIndoDate(todayStr)} • Total: ${items.length} poin`],
+      [`Export: ${formatIndoDate(todayStr)} • Filter: ${statusFilterLabel} • Total: ${items.length} poin`],
       [],
       ['No', 'Topik', 'PIC', 'Status', 'Catatan / Update', 'Tanggal Update', 'Tanggal Closed']
     ];
 
     if (items.length === 0) {
-      sheetRows.push(['-', '(Belum ada poin MoM)', '-', '-', '-', '-', '-']);
+      const emptyMsg = statusFilter === 'all' ? '(Belum ada poin MoM)' : `(Tidak ada poin MoM dengan status ${statusFilterLabel})`;
+      sheetRows.push(['-', emptyMsg, '-', '-', '-', '-', '-']);
     } else {
       items.forEach((it, i) => {
         const isClosed = (it.status || 'Open') === 'Closed';
@@ -2910,11 +2947,11 @@ window.exportMomToExcel = function() {
   });
 
   const fileName = selectedCats.length === 1
-    ? `${selectedCats[0].name.replace(/\s+/g, '_')}_${todayStr}.xlsx`
-    : `Minutes_of_Meeting_ICBP_${todayStr}.xlsx`;
+    ? `${selectedCats[0].name.replace(/\s+/g, '_')}${statusSuffix}_${todayStr}.xlsx`
+    : `Minutes_of_Meeting_ICBP${statusSuffix}_${todayStr}.xlsx`;
   XLSX.writeFile(wb, fileName);
 
-  logActivity('Export MoM Excel', `${selectedCats.length} kategori (${grandTotal} poin) di-export`);
+  logActivity('Export MoM Excel', `${selectedCats.length} kategori • ${statusFilterLabel} (${grandTotal} poin) di-export`);
   saveState();
   closeMomExportModal();
   showToast(`File ${fileName} berhasil diunduh.`);

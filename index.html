@@ -732,9 +732,8 @@
       <div class="modal-header">
         <div>
           <h3>Export Minutes of Meeting (.xlsx)</h3>
-          <p style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">Pilih kategori MoM yang ingin diekspor. Setiap kategori dibuat menjadi sheet tersendiri disertai sheet ringkasan.</p>
+          <p style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">Pilih kategori MoM dan filter status yang ingin diekspor. Setiap kategori dibuat menjadi sheet tersendiri disertai sheet ringkasan.</p>
         </div>
-        <button type="button" id="momExportModalClose" aria-label="Tutup"><i data-lucide="x"></i></button>
       </div>
       <div class="modal-body">
         <div class="mom-export-toolbar">
@@ -742,6 +741,14 @@
             <button type="button" class="btn-secondary" id="btnMomExportSelectAll">Pilih Semua</button>
             <button type="button" class="btn-secondary" id="btnMomExportActiveOnly">Kategori Aktif</button>
             <button type="button" class="btn-secondary" id="btnMomExportClearAll">Kosongkan</button>
+          </div>
+          <div class="mom-export-status-wrap">
+            <label for="momExportStatusFilter">Filter Status:</label>
+            <select id="momExportStatusFilter" class="mom-export-status-select">
+              <option value="all">Semua (Open &amp; Closed)</option>
+              <option value="open">Open saja</option>
+              <option value="closed">Closed saja</option>
+            </select>
           </div>
           <span id="momExportSelectedCount" class="mom-export-count">0 dipilih</span>
         </div>
@@ -754,6 +761,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=13.4"></script>
+  <script src="app.js?v=14.1"></script>
 </body>
 </html>

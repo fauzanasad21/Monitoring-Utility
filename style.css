@@ -1506,3 +1506,29 @@ textarea {
   border-radius: 50%;
   flex: 0 0 auto;
 }
+
+
+/* Export MoM Status Filter */
+.mom-export-status-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.mom-export-status-select {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg, #ffffff);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mom-export-status-select:focus {
+  outline: none;
+  border-color: var(--cyan);
+}
