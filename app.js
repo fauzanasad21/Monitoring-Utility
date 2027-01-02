@@ -3999,7 +3999,6 @@ initApp();
     renderNewPreviews();
     const modal = document.getElementById('hk3CreateModal');
     if (modal) modal.hidden = false;
-    setTimeout(() => document.getElementById('hk3InputTitle')?.focus(), 60);
     refreshIcons();
   };
 
@@ -4042,21 +4041,20 @@ initApp();
 
   window.hk3SubmitCreate = async function (e) {
     e.preventDefault();
-    const title = (document.getElementById('hk3InputTitle')?.value || '').trim();
-    if (!title) return;
-    const area = (document.getElementById('hk3InputArea')?.value || '').trim();
     const category = document.getElementById('hk3InputCategory')?.value || 'K3';
-    const note = (document.getElementById('hk3InputNote')?.value || '').trim();
     const now = Date.now();
+    const d = new Date(now);
+    const dateLabel = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    const title = `Temuan ${category} (${dateLabel})`;
 
     const newCase = {
       id: 'hk3-' + now + '-' + Math.random().toString(36).slice(2, 7),
       title,
-      area,
+      area: '',
       category,
       status: 'Open',
       photos: [...hk3NewPhotos],
-      updates: note ? [{ id: 'u-' + now, text: note, ts: now, system: false }] : [],
+      updates: [],
       createdAt: now,
       updatedAt: now
     };

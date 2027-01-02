@@ -676,9 +676,6 @@
             <div class="hk3-modal" role="dialog" aria-modal="true" aria-labelledby="hk3CreateTitle">
               <div class="hk3-modal-header">
                 <h4 id="hk3CreateTitle"><i data-lucide="camera"></i> Kasus Baru</h4>
-                <button type="button" class="hk3-icon-btn" onclick="hk3CloseCreateModal()" aria-label="Tutup">
-                  <i data-lucide="x"></i>
-                </button>
               </div>
               <form id="hk3CreateForm" class="hk3-modal-body" onsubmit="hk3SubmitCreate(event)">
                 <div class="hk3-dropzone" id="hk3Dropzone" onclick="document.getElementById('hk3FileInput').click()">
@@ -691,23 +688,11 @@
 
                 <div class="hk3-form-grid">
                   <div class="hk3-field hk3-span-2">
-                    <label for="hk3InputTitle">Judul Temuan / Kasus *</label>
-                    <input type="text" id="hk3InputTitle" required placeholder="Contoh: Kebocoran pipa air dekat area blending" />
-                  </div>
-                  <div class="hk3-field">
-                    <label for="hk3InputArea">Area / Lokasi</label>
-                    <input type="text" id="hk3InputArea" placeholder="Contoh: Gedung Utility / Line 2" />
-                  </div>
-                  <div class="hk3-field">
                     <label for="hk3InputCategory">Kategori</label>
                     <select id="hk3InputCategory">
                       <option value="K3">K3</option>
                       <option value="Hygiene">Hygiene</option>
                     </select>
-                  </div>
-                  <div class="hk3-field hk3-span-2">
-                    <label for="hk3InputNote">Catatan / Kondisi Awal</label>
-                    <textarea id="hk3InputNote" rows="3" placeholder="Tulis kondisi awal atau rencana tindak lanjut..."></textarea>
                   </div>
                 </div>
 
