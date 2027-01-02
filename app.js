@@ -3754,25 +3754,532 @@ window.exportPrMrpToExcel = function() {
 
 initApp();
 
-/* ==================== HYGIENE & K3 (GOOGLE DOCS EMBED) ==================== */
-window.reloadHygieneK3Doc = function() {
-  const frame = document.getElementById('hygieneK3Frame');
-  if (!frame) return;
-  const baseUrl = 'https://docs.google.com/document/d/1V9h7EGJQPVAxoBspEOeh_QkeX6zA4IErrD9zB7Wr-ME/edit?tab=t.0';
-  frame.src = baseUrl;
-};
+/* ==================== HYGIENE & K3 (MULTI-PHOTO LOG & PROGRESS) ==================== */
+(function () {
+  const DB_NAME = 'hygiene_k3_cases_db';
+  const DB_VER = 1;
+  const STORE = 'cases';
 
-window.toggleHygieneK3Fullscreen = function() {
-  const card = document.getElementById('hygieneK3Card');
-  const btn = document.getElementById('btnHygieneFullscreen');
-  if (!card) return;
-  const isFull = card.classList.toggle('is-fullscreen');
-  if (btn) {
-    btn.innerHTML = isFull
-      ? '<i data-lucide="minimize-2"></i> Keluar Layar Penuh'
-      : '<i data-lucide="maximize-2"></i> Layar Penuh';
+  let hk3Db = null;
+  let hk3Cases = [];
+  let hk3Filter = 'all';
+  let hk3NewPhotos = []; // compressed data URLs
+  let hk3CurrentId = null;
+  let hk3LightboxIdx = 0;
+
+  function openDb() {
+    return new Promise((resolve, reject) => {
+      if (hk3Db) return resolve(hk3Db);
+      const req = indexedDB.open(DB_NAME, DB_VER);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(STORE)) {
+          db.createObjectStore(STORE, { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = (e) => {
+        hk3Db = e.target.result;
+        resolve(hk3Db);
+      };
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function dbGetAll() {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readonly');
+      const req = tx.objectStore(STORE).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function dbPut(item) {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      const req = tx.objectStore(STORE).put(item);
+      req.onsuccess = () => resolve(item);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function dbDelete(id) {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      const req = tx.objectStore(STORE).delete(id);
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, (m) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[m]));
+  }
+
+  function formatDateTime(ts) {
+    try {
+      return new Intl.DateTimeFormat('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      }).format(new Date(ts));
+    } catch {
+      return new Date(ts).toLocaleString();
+    }
+  }
+
+  function toast(msg) {
+    if (typeof window.showToast === 'function') {
+      window.showToast(msg);
+    }
+  }
+
+  function refreshIcons() {
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
       window.lucide.createIcons();
     }
   }
-};
+
+  function compressImage(file, maxW = 1280, quality = 0.78) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxW) {
+            h = Math.round((h * maxW) / w);
+            w = maxW;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = reject;
+        img.src = ev.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function initHk3() {
+    try {
+      hk3Cases = await dbGetAll();
+      hk3Cases.sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
+    } catch (err) {
+      console.error('HK3 IndexedDB error:', err);
+      hk3Cases = [];
+    }
+    bindDropzone();
+    window.hk3RenderCases();
+  }
+
+  function bindDropzone() {
+    const dz = document.getElementById('hk3Dropzone');
+    if (!dz || dz.dataset.bound) return;
+    dz.dataset.bound = '1';
+    ['dragenter', 'dragover'].forEach((evt) => {
+      dz.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dz.classList.add('is-dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach((evt) => {
+      dz.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dz.classList.remove('is-dragover');
+      });
+    });
+    dz.addEventListener('drop', (e) => {
+      const files = e.dataTransfer?.files;
+      if (files && files.length) window.hk3HandleNewFiles(files);
+    });
+  }
+
+  window.hk3SetFilter = function (filter) {
+    hk3Filter = filter;
+    document.querySelectorAll('.hk3-pill').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.hk3Filter === filter);
+    });
+    window.hk3RenderCases();
+  };
+
+  window.hk3RenderCases = function () {
+    const grid = document.getElementById('hk3Grid');
+    if (!grid) return;
+
+    const total = hk3Cases.length;
+    const openCount = hk3Cases.filter((c) => c.status !== 'Closed').length;
+    const closedCount = hk3Cases.filter((c) => c.status === 'Closed').length;
+    const elTotal = document.getElementById('hk3CountTotal');
+    const elOpen = document.getElementById('hk3CountOpen');
+    const elClosed = document.getElementById('hk3CountClosed');
+    if (elTotal) elTotal.textContent = total;
+    if (elOpen) elOpen.textContent = openCount;
+    if (elClosed) elClosed.textContent = closedCount;
+
+    const q = (document.getElementById('hk3SearchInput')?.value || '').trim().toLowerCase();
+    const filtered = hk3Cases.filter((c) => {
+      if (hk3Filter !== 'all' && c.status !== hk3Filter) return false;
+      if (!q) return true;
+      const hay = [
+        c.title,
+        c.area,
+        c.category,
+        ...(c.updates || []).map((u) => u.text)
+      ].join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+
+    if (!filtered.length) {
+      grid.innerHTML = `
+        <div class="hk3-empty">
+          <i data-lucide="camera"></i>
+          <h4>${total === 0 ? 'Belum ada kasus tercatat' : 'Tidak ada kasus yang cocok'}</h4>
+          <p>${total === 0 ? 'Klik tombol Kasus Baru untuk upload beberapa foto temuan & mulai catat progressnya.' : 'Coba ubah kata kunci pencarian atau filter status.'}</p>
+          ${total === 0 ? '<button type="button" class="btn-primary" onclick="hk3OpenCreateModal()"><i data-lucide="plus"></i> Tambah Kasus Pertama</button>' : ''}
+        </div>
+      `;
+      refreshIcons();
+      return;
+    }
+
+    grid.innerHTML = filtered.map((c) => {
+      const photos = c.photos || [];
+      const cover = photos[0];
+      const updates = c.updates || [];
+      const lastUpdate = updates.length ? updates[0].text : '';
+      const isClosed = c.status === 'Closed';
+      return `
+        <article class="hk3-card" onclick="hk3OpenDetail('${c.id}')">
+          <div class="hk3-card-media">
+            ${cover
+              ? `<img src="${cover}" alt="${escapeHtml(c.title)}" loading="lazy" />`
+              : `<div class="hk3-no-photo"><i data-lucide="image"></i><span>Belum ada foto</span></div>`
+            }
+            <span class="hk3-status-chip ${isClosed ? 'is-closed' : 'is-open'}">${isClosed ? 'Closed' : 'Open'}</span>
+            ${photos.length ? `<span class="hk3-photo-badge"><i data-lucide="images"></i> ${photos.length} foto</span>` : ''}
+          </div>
+          <div class="hk3-card-body">
+            <div class="hk3-card-top">
+              <span class="hk3-cat-badge ${c.category === 'Hygiene' ? 'is-hygiene' : ''}">${escapeHtml(c.category || 'K3')}</span>
+              <span class="hk3-card-date">${formatDateTime(c.updatedAt || c.createdAt)}</span>
+            </div>
+            <h4 class="hk3-card-title">${escapeHtml(c.title)}</h4>
+            ${c.area ? `<div class="hk3-card-area"><i data-lucide="map-pin"></i> ${escapeHtml(c.area)}</div>` : ''}
+            ${lastUpdate ? `<div class="hk3-card-last">${escapeHtml(lastUpdate)}</div>` : ''}
+          </div>
+        </article>
+      `;
+    }).join('');
+    refreshIcons();
+  };
+
+  /* Create Modal */
+  window.hk3OpenCreateModal = function () {
+    hk3NewPhotos = [];
+    const form = document.getElementById('hk3CreateForm');
+    if (form) form.reset();
+    renderNewPreviews();
+    const modal = document.getElementById('hk3CreateModal');
+    if (modal) modal.hidden = false;
+    setTimeout(() => document.getElementById('hk3InputTitle')?.focus(), 60);
+    refreshIcons();
+  };
+
+  window.hk3CloseCreateModal = function () {
+    const modal = document.getElementById('hk3CreateModal');
+    if (modal) modal.hidden = true;
+  };
+
+  window.hk3HandleNewFiles = async function (fileList) {
+    const files = Array.from(fileList || []).filter((f) => f.type.startsWith('image/'));
+    if (!files.length) return;
+    for (const file of files) {
+      try {
+        const compressed = await compressImage(file);
+        hk3NewPhotos.push(compressed);
+      } catch (e) {
+        console.error('Compress failed:', e);
+      }
+    }
+    const input = document.getElementById('hk3FileInput');
+    if (input) input.value = '';
+    renderNewPreviews();
+  };
+
+  window.hk3RemoveNewPhoto = function (idx) {
+    hk3NewPhotos.splice(idx, 1);
+    renderNewPreviews();
+  };
+
+  function renderNewPreviews() {
+    const grid = document.getElementById('hk3NewPreviewGrid');
+    if (!grid) return;
+    grid.innerHTML = hk3NewPhotos.map((src, i) => `
+      <div class="hk3-preview-item">
+        <img src="${src}" alt="Preview ${i + 1}" />
+        <button type="button" class="hk3-remove-photo" onclick="hk3RemoveNewPhoto(${i})" aria-label="Hapus foto">&times;</button>
+      </div>
+    `).join('');
+  }
+
+  window.hk3SubmitCreate = async function (e) {
+    e.preventDefault();
+    const title = (document.getElementById('hk3InputTitle')?.value || '').trim();
+    if (!title) return;
+    const area = (document.getElementById('hk3InputArea')?.value || '').trim();
+    const category = document.getElementById('hk3InputCategory')?.value || 'K3';
+    const note = (document.getElementById('hk3InputNote')?.value || '').trim();
+    const now = Date.now();
+
+    const newCase = {
+      id: 'hk3-' + now + '-' + Math.random().toString(36).slice(2, 7),
+      title,
+      area,
+      category,
+      status: 'Open',
+      photos: [...hk3NewPhotos],
+      updates: note ? [{ id: 'u-' + now, text: note, ts: now, system: false }] : [],
+      createdAt: now,
+      updatedAt: now
+    };
+
+    try {
+      await dbPut(newCase);
+      hk3Cases.unshift(newCase);
+      window.hk3CloseCreateModal();
+      window.hk3RenderCases();
+      toast('Kasus baru berhasil disimpan.');
+    } catch (err) {
+      console.error('Save HK3 case failed:', err);
+      toast('Gagal menyimpan kasus. Coba kurangi jumlah/ukuran foto.');
+    }
+  };
+
+  /* Detail Modal */
+  function getCurrentCase() {
+    return hk3Cases.find((c) => c.id === hk3CurrentId) || null;
+  }
+
+  window.hk3OpenDetail = function (id) {
+    hk3CurrentId = id;
+    renderDetail();
+    const modal = document.getElementById('hk3DetailModal');
+    if (modal) modal.hidden = false;
+    refreshIcons();
+  };
+
+  window.hk3CloseDetailModal = function () {
+    const modal = document.getElementById('hk3DetailModal');
+    if (modal) modal.hidden = true;
+    hk3CurrentId = null;
+  };
+
+  function renderDetail() {
+    const c = getCurrentCase();
+    if (!c) return;
+    const catBadge = document.getElementById('hk3DetailCatBadge');
+    if (catBadge) {
+      catBadge.textContent = c.category || 'K3';
+      catBadge.className = 'hk3-cat-badge' + (c.category === 'Hygiene' ? ' is-hygiene' : '');
+    }
+    const titleEl = document.getElementById('hk3DetailTitle');
+    if (titleEl) titleEl.textContent = c.title;
+    const statusSel = document.getElementById('hk3DetailStatus');
+    if (statusSel) statusSel.value = c.status || 'Open';
+
+    const metaEl = document.getElementById('hk3DetailMeta');
+    if (metaEl) {
+      metaEl.innerHTML = `
+        ${c.area ? `<span><i data-lucide="map-pin"></i> ${escapeHtml(c.area)}</span>` : ''}
+        <span><i data-lucide="calendar"></i> Dibuat ${formatDateTime(c.createdAt)}</span>
+        <span><i data-lucide="clock"></i> Update ${formatDateTime(c.updatedAt || c.createdAt)}</span>
+      `;
+    }
+
+    const photos = c.photos || [];
+    const pCount = document.getElementById('hk3DetailPhotoCount');
+    if (pCount) pCount.textContent = photos.length;
+
+    const gallery = document.getElementById('hk3DetailGallery');
+    if (gallery) {
+      gallery.innerHTML = photos.length
+        ? photos.map((src, i) => `
+            <div class="hk3-gallery-item" onclick="hk3OpenLightbox(${i})">
+              <img src="${src}" alt="Foto ${i + 1}" />
+              <button type="button" class="hk3-remove-photo" onclick="event.stopPropagation(); hk3DeletePhoto(${i})" title="Hapus foto">&times;</button>
+            </div>
+          `).join('')
+        : '<div class="hk3-tl-empty">Belum ada foto. Klik "Tambah Foto" untuk mengunggah.</div>';
+    }
+
+    const timeline = document.getElementById('hk3Timeline');
+    if (timeline) {
+      const updates = c.updates || [];
+      timeline.innerHTML = updates.length
+        ? updates.map((u) => `
+            <div class="hk3-tl-item ${u.system ? 'is-system' : ''}">
+              <div class="hk3-tl-time">${formatDateTime(u.ts)}</div>
+              <div class="hk3-tl-text">${escapeHtml(u.text)}</div>
+            </div>
+          `).join('')
+        : '<div class="hk3-tl-empty">Belum ada catatan progress. Ketik update di atas.</div>';
+    }
+    refreshIcons();
+  }
+
+  window.hk3AddPhotosToCurrent = async function (fileList) {
+    const c = getCurrentCase();
+    if (!c) return;
+    const files = Array.from(fileList || []).filter((f) => f.type.startsWith('image/'));
+    if (!files.length) return;
+    c.photos = c.photos || [];
+    for (const file of files) {
+      try {
+        c.photos.push(await compressImage(file));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    c.updatedAt = Date.now();
+    await dbPut(c);
+    const input = document.getElementById('hk3AddMoreInput');
+    if (input) input.value = '';
+    renderDetail();
+    window.hk3RenderCases();
+    toast(`${files.length} foto ditambahkan.`);
+  };
+
+  window.hk3DeletePhoto = async function (idx) {
+    const c = getCurrentCase();
+    if (!c || !c.photos) return;
+    if (!confirm('Hapus foto ini dari kasus?')) return;
+    c.photos.splice(idx, 1);
+    c.updatedAt = Date.now();
+    await dbPut(c);
+    renderDetail();
+    window.hk3RenderCases();
+  };
+
+  window.hk3ProgressKeydown = function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      window.hk3SubmitProgress(e);
+    }
+  };
+
+  window.hk3SubmitProgress = async function (e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const c = getCurrentCase();
+    if (!c) return;
+    const input = document.getElementById('hk3ProgressInput');
+    const text = (input?.value || '').trim();
+    if (!text) return;
+
+    const now = Date.now();
+    c.updates = c.updates || [];
+    c.updates.unshift({ id: 'u-' + now, text, ts: now, system: false });
+    c.updatedAt = now;
+    await dbPut(c);
+
+    hk3Cases.sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
+    if (input) input.value = '';
+    renderDetail();
+    window.hk3RenderCases();
+    toast('Progress berhasil diperbarui.');
+  };
+
+  window.hk3ChangeStatus = async function (newStatus) {
+    const c = getCurrentCase();
+    if (!c || c.status === newStatus) return;
+    const now = Date.now();
+    c.status = newStatus;
+    c.updates = c.updates || [];
+    c.updates.unshift({
+      id: 'u-' + now,
+      text: `Status diubah menjadi ${newStatus}`,
+      ts: now,
+      system: true
+    });
+    c.updatedAt = now;
+    await dbPut(c);
+    renderDetail();
+    window.hk3RenderCases();
+    toast(`Status kasus diubah ke ${newStatus}.`);
+  };
+
+  window.hk3DeleteCurrentCase = async function () {
+    const c = getCurrentCase();
+    if (!c) return;
+    if (!confirm(`Hapus kasus "${c.title}" beserta semua fotonya?`)) return;
+    await dbDelete(c.id);
+    hk3Cases = hk3Cases.filter((item) => item.id !== c.id);
+    window.hk3CloseDetailModal();
+    window.hk3RenderCases();
+    toast('Kasus dihapus.');
+  };
+
+  /* Lightbox */
+  window.hk3OpenLightbox = function (idx) {
+    const c = getCurrentCase();
+    if (!c || !c.photos || !c.photos.length) return;
+    hk3LightboxIdx = idx;
+    updateLightbox();
+    const lb = document.getElementById('hk3Lightbox');
+    if (lb) lb.hidden = false;
+    refreshIcons();
+  };
+
+  window.hk3CloseLightbox = function () {
+    const lb = document.getElementById('hk3Lightbox');
+    if (lb) lb.hidden = true;
+  };
+
+  window.hk3StepLightbox = function (step) {
+    const c = getCurrentCase();
+    if (!c || !c.photos || !c.photos.length) return;
+    hk3LightboxIdx = (hk3LightboxIdx + step + c.photos.length) % c.photos.length;
+    updateLightbox();
+  };
+
+  function updateLightbox() {
+    const c = getCurrentCase();
+    if (!c || !c.photos) return;
+    const img = document.getElementById('hk3LightboxImg');
+    const counter = document.getElementById('hk3LightboxCounter');
+    if (img) img.src = c.photos[hk3LightboxIdx];
+    if (counter) counter.textContent = `${hk3LightboxIdx + 1} / ${c.photos.length}`;
+  }
+
+  document.addEventListener('keydown', (e) => {
+    const lb = document.getElementById('hk3Lightbox');
+    if (lb && !lb.hidden) {
+      if (e.key === 'Escape') window.hk3CloseLightbox();
+      if (e.key === 'ArrowLeft') window.hk3StepLightbox(-1);
+      if (e.key === 'ArrowRight') window.hk3StepLightbox(1);
+    }
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initHk3);
+  } else {
+    initHk3();
+  }
+})();

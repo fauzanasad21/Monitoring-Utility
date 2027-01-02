@@ -632,32 +632,156 @@
 
         <!-- VIEW: HYGIENE & K3 (EMBEDDED GOOGLE DOCS) -->
         <section id="view-hygiene-k3" class="view-section">
-          <div class="glass-card gdocs-embed-card" id="hygieneK3Card">
-            <div class="card-header gdocs-embed-header">
-              <div class="card-title">
-                <i data-lucide="shield-check"></i>
-                <h3>Hygiene &amp; K3</h3>
+          <div class="glass-card hk3-container">
+            <!-- Toolbar -->
+            <div class="hk3-toolbar">
+              <div class="hk3-title-wrap">
+                <div class="hk3-icon-badge"><i data-lucide="shield-check"></i></div>
+                <div>
+                  <h3>Hygiene &amp; K3</h3>
+                  <p class="hk3-subtitle">Upload foto temuan &amp; pantau progress tindak lanjut</p>
+                </div>
               </div>
-              <div class="gdocs-embed-actions">
-                <button type="button" class="btn-secondary" onclick="reloadHygieneK3Doc()">
-                  <i data-lucide="refresh-cw"></i> Muat Ulang
-                </button>
-                <button type="button" class="btn-secondary" id="btnHygieneFullscreen" onclick="toggleHygieneK3Fullscreen()">
-                  <i data-lucide="maximize-2"></i> Layar Penuh
+              <div class="hk3-toolbar-actions">
+                <div class="hk3-search-wrap">
+                  <i data-lucide="search"></i>
+                  <input type="text" id="hk3SearchInput" placeholder="Cari kasus atau lokasi..." oninput="hk3RenderCases()" />
+                </div>
+                <button type="button" class="btn-primary hk3-btn-add" onclick="hk3OpenCreateModal()">
+                  <i data-lucide="plus"></i> Kasus Baru
                 </button>
               </div>
             </div>
-            <div class="gdocs-embed-wrap">
-              <iframe
-                id="hygieneK3Frame"
-                class="gdocs-embed-frame"
-                src="https://docs.google.com/document/d/1V9h7EGJQPVAxoBspEOeh_QkeX6zA4IErrD9zB7Wr-ME/edit?tab=t.0"
-                title="Google Docs - Hygiene &amp; K3"
-                allow="clipboard-read; clipboard-write; fullscreen"
-                referrerpolicy="no-referrer-when-downgrade"
-                loading="lazy"
-              ></iframe>
+
+            <!-- Filter & Counters Bar -->
+            <div class="hk3-stats-bar">
+              <div class="hk3-filter-pills" role="tablist">
+                <button type="button" class="hk3-pill active" data-hk3-filter="all" onclick="hk3SetFilter('all')">Semua</button>
+                <button type="button" class="hk3-pill" data-hk3-filter="Open" onclick="hk3SetFilter('Open')">Open</button>
+                <button type="button" class="hk3-pill" data-hk3-filter="Closed" onclick="hk3SetFilter('Closed')">Closed</button>
+              </div>
+              <div class="hk3-counters">
+                <span class="hk3-counter">Total <strong id="hk3CountTotal">0</strong></span>
+                <span class="hk3-counter is-open">Open <strong id="hk3CountOpen">0</strong></span>
+                <span class="hk3-counter is-closed">Closed <strong id="hk3CountClosed">0</strong></span>
+              </div>
             </div>
+
+            <!-- Cases Grid -->
+            <div id="hk3Grid" class="hk3-grid"></div>
+          </div>
+
+          <!-- Modal: Tambah Kasus Baru -->
+          <div id="hk3CreateModal" class="hk3-modal-backdrop" hidden onclick="if(event.target===this) hk3CloseCreateModal()">
+            <div class="hk3-modal" role="dialog" aria-modal="true" aria-labelledby="hk3CreateTitle">
+              <div class="hk3-modal-header">
+                <h4 id="hk3CreateTitle"><i data-lucide="camera"></i> Kasus Baru</h4>
+                <button type="button" class="hk3-icon-btn" onclick="hk3CloseCreateModal()" aria-label="Tutup">
+                  <i data-lucide="x"></i>
+                </button>
+              </div>
+              <form id="hk3CreateForm" class="hk3-modal-body" onsubmit="hk3SubmitCreate(event)">
+                <div class="hk3-dropzone" id="hk3Dropzone" onclick="document.getElementById('hk3FileInput').click()">
+                  <input type="file" id="hk3FileInput" accept="image/*" multiple hidden onchange="hk3HandleNewFiles(this.files)" />
+                  <div class="hk3-dropzone-icon"><i data-lucide="image-plus"></i></div>
+                  <div class="hk3-dropzone-text"><strong>Klik atau tarik foto ke sini</strong></div>
+                  <div class="hk3-dropzone-hint">Bisa pilih beberapa foto sekaligus (JPG/PNG/WebP)</div>
+                </div>
+                <div id="hk3NewPreviewGrid" class="hk3-preview-grid"></div>
+
+                <div class="hk3-form-grid">
+                  <div class="hk3-field hk3-span-2">
+                    <label for="hk3InputTitle">Judul Temuan / Kasus *</label>
+                    <input type="text" id="hk3InputTitle" required placeholder="Contoh: Kebocoran pipa air dekat area blending" />
+                  </div>
+                  <div class="hk3-field">
+                    <label for="hk3InputArea">Area / Lokasi</label>
+                    <input type="text" id="hk3InputArea" placeholder="Contoh: Gedung Utility / Line 2" />
+                  </div>
+                  <div class="hk3-field">
+                    <label for="hk3InputCategory">Kategori</label>
+                    <select id="hk3InputCategory">
+                      <option value="K3">K3</option>
+                      <option value="Hygiene">Hygiene</option>
+                    </select>
+                  </div>
+                  <div class="hk3-field hk3-span-2">
+                    <label for="hk3InputNote">Catatan / Kondisi Awal</label>
+                    <textarea id="hk3InputNote" rows="3" placeholder="Tulis kondisi awal atau rencana tindak lanjut..."></textarea>
+                  </div>
+                </div>
+
+                <div class="hk3-modal-footer">
+                  <button type="button" class="btn-secondary" onclick="hk3CloseCreateModal()">Batal</button>
+                  <button type="submit" class="btn-primary" id="hk3BtnSaveCase">
+                    <i data-lucide="check"></i> Simpan Kasus
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Modal: Detail Kasus & Update Progress -->
+          <div id="hk3DetailModal" class="hk3-modal-backdrop" hidden onclick="if(event.target===this) hk3CloseDetailModal()">
+            <div class="hk3-modal hk3-modal-lg" role="dialog" aria-modal="true">
+              <div class="hk3-modal-header">
+                <div class="hk3-detail-head-info">
+                  <span id="hk3DetailCatBadge" class="hk3-cat-badge">K3</span>
+                  <h4 id="hk3DetailTitle">-</h4>
+                </div>
+                <div class="hk3-detail-head-actions">
+                  <select id="hk3DetailStatus" class="hk3-status-select" onchange="hk3ChangeStatus(this.value)">
+                    <option value="Open">Open</option>
+                    <option value="Closed">Closed</option>
+                  </select>
+                  <button type="button" class="hk3-icon-btn is-danger" onclick="hk3DeleteCurrentCase()" title="Hapus kasus">
+                    <i data-lucide="trash-2"></i>
+                  </button>
+                  <button type="button" class="hk3-icon-btn" onclick="hk3CloseDetailModal()" aria-label="Tutup">
+                    <i data-lucide="x"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="hk3-modal-body hk3-detail-body">
+                <div class="hk3-detail-meta" id="hk3DetailMeta"></div>
+
+                <!-- Photo Gallery Section -->
+                <div class="hk3-section-block">
+                  <div class="hk3-section-head">
+                    <h5><i data-lucide="images"></i> Dokumentasi Foto <span id="hk3DetailPhotoCount" class="hk3-count-chip">0</span></h5>
+                    <button type="button" class="btn-secondary hk3-btn-sm" onclick="document.getElementById('hk3AddMoreInput').click()">
+                      <i data-lucide="plus"></i> Tambah Foto
+                    </button>
+                    <input type="file" id="hk3AddMoreInput" accept="image/*" multiple hidden onchange="hk3AddPhotosToCurrent(this.files)" />
+                  </div>
+                  <div id="hk3DetailGallery" class="hk3-gallery-grid"></div>
+                </div>
+
+                <!-- Progress Timeline Section -->
+                <div class="hk3-section-block">
+                  <div class="hk3-section-head">
+                    <h5><i data-lucide="message-square-plus"></i> Update Progress</h5>
+                  </div>
+                  <form class="hk3-progress-composer" onsubmit="hk3SubmitProgress(event)">
+                    <textarea id="hk3ProgressInput" rows="2" placeholder="Ketik progress terbaru... (Enter kirim, Shift+Enter baris baru)" onkeydown="hk3ProgressKeydown(event)"></textarea>
+                    <button type="submit" class="btn-primary hk3-btn-send">
+                      <i data-lucide="send"></i> Kirim
+                    </button>
+                  </form>
+                  <div id="hk3Timeline" class="hk3-timeline"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lightbox Viewer -->
+          <div id="hk3Lightbox" class="hk3-lightbox" hidden onclick="if(event.target===this) hk3CloseLightbox()">
+            <button type="button" class="hk3-lb-close" onclick="hk3CloseLightbox()" aria-label="Tutup"><i data-lucide="x"></i></button>
+            <button type="button" class="hk3-lb-nav is-prev" onclick="hk3StepLightbox(-1)" aria-label="Sebelumnya"><i data-lucide="chevron-left"></i></button>
+            <img id="hk3LightboxImg" src="" alt="Preview foto kasus" />
+            <button type="button" class="hk3-lb-nav is-next" onclick="hk3StepLightbox(1)" aria-label="Berikutnya"><i data-lucide="chevron-right"></i></button>
+            <div class="hk3-lb-counter" id="hk3LightboxCounter">1 / 1</div>
           </div>
         </section>
       </main>
