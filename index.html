@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Monitoring Teknik Utility — Utility & Kontrak Service</title>
+  <title>Monitor Teknik ICBP — Utility & Kontrak Service</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -38,7 +38,7 @@
         <div class="login-brand-icon">
           <i data-lucide="cpu"></i>
         </div>
-        <span>MONITORING TEKNIK UTILITY</span>
+        <span>MONITOR TEKNIK ICBP</span>
       </div>
 
       <div class="login-card">
@@ -124,7 +124,7 @@
             <i data-lucide="cpu"></i>
           </div>
           <div>
-            <h1 class="brand-title">MONITORING TEKNIK UTILITY</h1>
+            <h1 class="brand-title">MONITOR TEKNIK ICBP</h1>
             <p class="brand-subtitle">PT Indofood CBP Sukses Makmur Tbk • FID Purwakarta <span class="pill pill-emerald" style="margin-left:6px;font-size:0.62rem;">v13.4</span></p>
           </div>
         </div>
@@ -574,21 +574,27 @@
                 </button>
               </div>
             </div>
-            <div id="momTabs" class="mom-tabs" role="tablist" aria-label="Kategori MoM"></div>
-            <div id="momSummaryBar" class="mom-summary-bar"></div>
-            <div class="mom-toolbar">
-              <label class="mom-filter-label" for="filterMomStatus">Filter Status</label>
-              <select id="filterMomStatus" class="mom-status-filter">
-                <option value="ALL">Semua Status</option>
-                <option value="Open">Open</option>
-                <option value="Closed">Closed</option>
-              </select>
-            </div>
-            <div class="table-wrap">
-              <table class="data-table mom-table">
-                <thead><tr><th style="width:56px;">No</th><th>Topik / Pembahasan</th><th style="width:190px;">PIC</th><th style="width:110px;">Status</th><th style="width:190px;">Aksi</th></tr></thead>
-                <tbody id="momTableBody"></tbody>
-              </table>
+            <div class="mom-folder-wrap">
+              <div id="momTabs" class="mom-tabs" role="tablist" aria-label="Kategori MoM"></div>
+              <div class="mom-panel" id="momPanel" role="tabpanel">
+                <div class="mom-panel-topbar">
+                  <div id="momSummaryBar" class="mom-summary-bar"></div>
+                  <div class="mom-toolbar">
+                    <label class="mom-filter-label" for="filterMomStatus">Filter Status</label>
+                    <select id="filterMomStatus" class="mom-status-filter" onchange="onMomStatusFilterChange(this.value)">
+                      <option value="ALL">Semua Status</option>
+                      <option value="Open">Open</option>
+                      <option value="Closed">Closed</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table mom-table">
+                    <thead><tr><th style="width:56px;">No</th><th>Topik / Pembahasan</th><th style="width:190px;">PIC</th><th style="width:110px;">Status</th><th style="width:190px;">Aksi</th></tr></thead>
+                    <tbody id="momTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -601,6 +607,7 @@
     <div class="modal-card" id="modalCard">
       <div class="modal-header">
         <h3 id="modalTitle">Form Data</h3>
+        <button type="button" id="modalClose"><i data-lucide="x"></i></button>
       </div>
       <form id="modalForm" class="modal-body"></form>
     </div>
