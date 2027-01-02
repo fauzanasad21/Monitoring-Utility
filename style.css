@@ -1657,3 +1657,61 @@ textarea {
   .prmrp-search-input { min-width: 160px; flex: 1; }
   .prmrp-header-actions { width: 100%; }
 }
+
+/* ==================== HYGIENE & K3 (GOOGLE DOCS EMBED) ==================== */
+.gdocs-embed-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.gdocs-embed-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.gdocs-embed-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gdocs-embed-wrap {
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: #ffffff;
+}
+
+.gdocs-embed-frame {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 210px);
+  min-height: 680px;
+  border: 0;
+  background: #ffffff;
+}
+
+.gdocs-embed-card.is-fullscreen {
+  position: fixed;
+  inset: 12px;
+  z-index: 9999;
+  margin: 0;
+  height: calc(100vh - 24px);
+  max-width: none;
+  border-radius: 16px;
+}
+
+.gdocs-embed-card.is-fullscreen .gdocs-embed-wrap {
+  flex: 1;
+}
+
+.gdocs-embed-card.is-fullscreen .gdocs-embed-frame {
+  height: 100%;
+  min-height: 0;
+}

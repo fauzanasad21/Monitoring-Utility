@@ -179,16 +179,6 @@
             <span>Tugas & PM</span>
             <i data-lucide="chevron-right" class="nav-arrow"></i>
           </button>
-          <button class="nav-item" data-view="equipment">
-            <i data-lucide="settings-2"></i>
-            <span>Peralatan Utility</span>
-            <i data-lucide="chevron-right" class="nav-arrow"></i>
-          </button>
-          <button class="nav-item" data-view="team">
-            <i data-lucide="users"></i>
-            <span>Tim & Vendor PIC</span>
-            <i data-lucide="chevron-right" class="nav-arrow"></i>
-          </button>
           <button class="nav-item" data-view="mom">
             <i data-lucide="clipboard-check"></i>
             <span>Minutes of Meeting</span>
@@ -199,21 +189,11 @@
             <span>PR / MRP (SAP)</span>
             <i data-lucide="chevron-right" class="nav-arrow"></i>
           </button>
-
-          <div class="nav-label">DATA & EKSPOR</div>
-          <button class="nav-item" id="btnOpenExportModal">
-            <i data-lucide="file-down"></i>
-            <span>Export Excel (.xlsx)</span>
+          <button class="nav-item" data-view="hygiene-k3">
+            <i data-lucide="shield-check"></i>
+            <span>Hygiene &amp; K3</span>
+            <i data-lucide="chevron-right" class="nav-arrow"></i>
           </button>
-          <button class="nav-item" id="btnOpenImportBulkModal">
-            <i data-lucide="upload-cloud"></i>
-            <span>Import Form Excel</span>
-          </button>
-          <label class="nav-item" style="cursor:pointer;">
-            <i data-lucide="file-spreadsheet"></i>
-            <span>Impor Excel Proposal</span>
-            <input type="file" id="inputImportExcel" accept=".xlsx,.xls" hidden />
-          </label>
         </nav>
 
         <div class="sidebar-footer">
@@ -534,32 +514,6 @@
           </div>
         </section>
 
-        <!-- VIEW: PERALATAN UTILITY -->
-        <section id="view-equipment" class="view-section">
-          <div class="glass-card">
-            <div class="card-header">
-              <div class="card-title">
-                <i data-lucide="settings-2"></i>
-                <h3>Inventaris & Status Peralatan Utama Utility</h3>
-              </div>
-            </div>
-            <div class="equipment-grid" id="equipmentGrid"></div>
-          </div>
-        </section>
-
-        <!-- VIEW: TIM & PIC -->
-        <section id="view-team" class="view-section">
-          <div class="glass-card">
-            <div class="card-header">
-              <div class="card-title">
-                <i data-lucide="users"></i>
-                <h3>Struktur Koordinasi Teknik, Approval & Vendor</h3>
-              </div>
-            </div>
-            <div class="team-grid" id="teamGrid"></div>
-          </div>
-        </section>
-
         <!-- VIEW: MINUTES OF MEETING -->
         <section id="view-mom" class="view-section">
           <div class="glass-card mom-card">
@@ -673,6 +627,37 @@
               </table>
             </div>
             <div class="prmrp-footer-meta" id="prMrpFooterMeta"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: HYGIENE & K3 (EMBEDDED GOOGLE DOCS) -->
+        <section id="view-hygiene-k3" class="view-section">
+          <div class="glass-card gdocs-embed-card" id="hygieneK3Card">
+            <div class="card-header gdocs-embed-header">
+              <div class="card-title">
+                <i data-lucide="shield-check"></i>
+                <h3>Hygiene &amp; K3</h3>
+              </div>
+              <div class="gdocs-embed-actions">
+                <button type="button" class="btn-secondary" onclick="reloadHygieneK3Doc()">
+                  <i data-lucide="refresh-cw"></i> Muat Ulang
+                </button>
+                <button type="button" class="btn-secondary" id="btnHygieneFullscreen" onclick="toggleHygieneK3Fullscreen()">
+                  <i data-lucide="maximize-2"></i> Layar Penuh
+                </button>
+              </div>
+            </div>
+            <div class="gdocs-embed-wrap">
+              <iframe
+                id="hygieneK3Frame"
+                class="gdocs-embed-frame"
+                src="https://docs.google.com/document/d/1V9h7EGJQPVAxoBspEOeh_QkeX6zA4IErrD9zB7Wr-ME/edit?tab=t.0"
+                title="Google Docs - Hygiene &amp; K3"
+                allow="clipboard-read; clipboard-write; fullscreen"
+                referrerpolicy="no-referrer-when-downgrade"
+                loading="lazy"
+              ></iframe>
+            </div>
           </div>
         </section>
       </main>

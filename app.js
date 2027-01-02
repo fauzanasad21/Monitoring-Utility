@@ -1198,8 +1198,10 @@ window.toggleTaskStatus = function(id) {
 };
 
 function renderEquipmentGrid(q = '') {
+  const eqEl = document.getElementById('equipmentGrid');
+  if (!eqEl) return;
   const list = appState.equipment.filter(e => !q || `${e.name} ${e.area} ${e.status}`.toLowerCase().includes(q));
-  document.getElementById('equipmentGrid').innerHTML = list.map(e => `
+  eqEl.innerHTML = list.map(e => `
     <div class="sub-card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <h4>${e.name}</h4>
@@ -1212,8 +1214,10 @@ function renderEquipmentGrid(q = '') {
 }
 
 function renderTeamGrid(q = '') {
+  const teamEl = document.getElementById('teamGrid');
+  if (!teamEl) return;
   const list = appState.team.filter(m => !q || `${m.name} ${m.role} ${m.dept}`.toLowerCase().includes(q));
-  document.getElementById('teamGrid').innerHTML = list.map(m => `
+  teamEl.innerHTML = list.map(m => `
     <div class="sub-card">
       <h4>${m.name}</h4>
       <p>${m.role}</p>
@@ -3749,3 +3753,26 @@ window.exportPrMrpToExcel = function() {
 };
 
 initApp();
+
+/* ==================== HYGIENE & K3 (GOOGLE DOCS EMBED) ==================== */
+window.reloadHygieneK3Doc = function() {
+  const frame = document.getElementById('hygieneK3Frame');
+  if (!frame) return;
+  const baseUrl = 'https://docs.google.com/document/d/1V9h7EGJQPVAxoBspEOeh_QkeX6zA4IErrD9zB7Wr-ME/edit?tab=t.0';
+  frame.src = baseUrl;
+};
+
+window.toggleHygieneK3Fullscreen = function() {
+  const card = document.getElementById('hygieneK3Card');
+  const btn = document.getElementById('btnHygieneFullscreen');
+  if (!card) return;
+  const isFull = card.classList.toggle('is-fullscreen');
+  if (btn) {
+    btn.innerHTML = isFull
+      ? '<i data-lucide="minimize-2"></i> Keluar Layar Penuh'
+      : '<i data-lucide="maximize-2"></i> Layar Penuh';
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+  }
+};
