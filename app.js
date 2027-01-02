@@ -2852,94 +2852,119 @@ window.exportMomToExcel = function() {
   const wb = XLSX.utils.book_new();
   const todayStr = new Date().toISOString().slice(0, 10);
 
-  // Sheet 1: Ringkasan
-  const summaryRows = [
-    ['MINUTES OF MEETING (MoM) — MONITORING TEKNIK UTILITY PURWAKARTA'],
-    [`Tanggal Export: ${formatIndoDate(todayStr)} • Filter Status: ${statusFilterLabel}`],
-    [],
-    ['No', 'Kategori MoM', 'Total Poin', 'Open', 'Closed', 'Persentase Selesai (%)']
-  ];
+  const normalizeExcelText = (val) => String(val ?? '')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n');
+
+  const estimateRowHeight = (topicText, colWidthChars = 52) => {
+    const lines = normalizeExcelText(topicText).split('\n');
+    let visualLines = 0;
+    lines.forEach(line => {
+      const len = line.length;
+      visualLines += Math.max(1, Math.ceil(len / Math.max(10, colWidthChars - 4)));
+    });
+    return Math.max(20, visualLines * 15 + 6);
+  };
+
   let grandTotal = 0;
-  let grandOpen = 0;
-  let grandClosed = 0;
-  selectedCats.forEach((cat, idx) => {
-    const items = filterMomItemsByExportStatus(appState.mom[cat.id] || [], statusFilter);
-    const total = items.length;
-    const open = items.filter(it => (it.status || 'Open') !== 'Closed').length;
-    const closed = total - open;
-    const pct = total > 0 ? Math.round((closed / total) * 100) : 0;
-    grandTotal += total;
-    grandOpen += open;
-    grandClosed += closed;
-    summaryRows.push([idx + 1, cat.name, total, open, closed, pct]);
-  });
-  summaryRows.push([
-    '',
-    'TOTAL',
-    grandTotal,
-    grandOpen,
-    grandClosed,
-    grandTotal > 0 ? Math.round((grandClosed / grandTotal) * 100) : 0
-  ]);
 
-  const wsSummary = XLSX.utils.aoa_to_sheet(summaryRows);
-  wsSummary['!cols'] = [
-    { wch: 6 },
-    { wch: 24 },
-    { wch: 13 },
-    { wch: 10 },
-    { wch: 10 },
-    { wch: 24 }
-  ];
-  wsSummary['!merges'] = [
-    { s: { r: 0, c: 0 }, e: { r: 0, c: 5 } },
-    { s: { r: 1, c: 0 }, e: { r: 1, c: 5 } }
-  ];
-  XLSX.utils.book_append_sheet(wb, wsSummary, 'Ringkasan');
-
-  // One neat sheet per selected MoM category
+  // One neat sheet per selected MoM category (without Ringkasan sheet)
   selectedCats.forEach(cat => {
     const items = filterMomItemsByExportStatus(appState.mom[cat.id] || [], statusFilter);
+    grandTotal += items.length;
+
     const sheetRows = [
       [`${cat.name.toUpperCase()} — PT Indofood CBP Sukses Makmur Tbk (FID Purwakarta)`],
       [`Export: ${formatIndoDate(todayStr)} • Filter: ${statusFilterLabel} • Total: ${items.length} poin`],
       [],
-      ['No', 'Topik', 'PIC', 'Status', 'Catatan / Update', 'Tanggal Update', 'Tanggal Closed']
+      ['No', 'Topik', 'PIC', 'Status']
+    ];
+
+    const rowHeights = [
+      { hpt: 24 },
+      { hpt: 18 },
+      { hpt: 10 },
+      { hpt: 22 }
     ];
 
     if (items.length === 0) {
       const emptyMsg = statusFilter === 'all' ? '(Belum ada poin MoM)' : `(Tidak ada poin MoM dengan status ${statusFilterLabel})`;
-      sheetRows.push(['-', emptyMsg, '-', '-', '-', '-', '-']);
+      sheetRows.push(['-', emptyMsg, '-', '-']);
+      rowHeights.push({ hpt: 20 });
     } else {
       items.forEach((it, i) => {
         const isClosed = (it.status || 'Open') === 'Closed';
+        const topicText = normalizeExcelText(it.topic || '');
+        const picText = normalizeExcelText(it.pic || '');
         sheetRows.push([
           i + 1,
-          it.topic || '',
-          it.pic || '',
-          isClosed ? 'Closed' : 'Open',
-          it.note || '',
-          it.updatedAt ? formatIndoDate(it.updatedAt) : '',
-          isClosed && it.closedAt ? formatIndoDate(it.closedAt) : ''
+          topicText,
+          picText,
+          isClosed ? 'Closed' : 'Open'
         ]);
+        rowHeights.push({ hpt: estimateRowHeight(topicText, 52) });
       });
     }
 
     const ws = XLSX.utils.aoa_to_sheet(sheetRows);
     ws['!cols'] = [
       { wch: 6 },
-      { wch: 46 },
-      { wch: 22 },
-      { wch: 12 },
-      { wch: 32 },
-      { wch: 16 },
-      { wch: 16 }
+      { wch: 52 },
+      { wch: 24 },
+      { wch: 12 }
     ];
+    ws['!rows'] = rowHeights;
     ws['!merges'] = [
-      { s: { r: 0, c: 0 }, e: { r: 0, c: 6 } },
-      { s: { r: 1, c: 0 }, e: { r: 1, c: 6 } }
+      { s: { r: 0, c: 0 }, e: { r: 0, c: 3 } },
+      { s: { r: 1, c: 0 }, e: { r: 1, c: 3 } }
     ];
-    ws['!autofilter'] = { ref: `A4:G${Math.max(4, sheetRows.length)}` };
+    ws['!autofilter'] = { ref: `A4:D${Math.max(4, sheetRows.length)}` };
+
+    // Apply styles & wrapText so Shift+Enter (\n) renders cleanly in Excel
+    const borderThin = {
+      top: { style: 'thin', color: { rgb: 'CBD5E1' } },
+      bottom: { style: 'thin', color: { rgb: 'CBD5E1' } },
+      left: { style: 'thin', color: { rgb: 'CBD5E1' } },
+      right: { style: 'thin', color: { rgb: 'CBD5E1' } }
+    };
+
+    const range = XLSX.utils.decode_range(ws['!ref']);
+    for (let R = range.s.r; R <= range.e.r; ++R) {
+      for (let C = range.s.c; C <= range.e.c; ++C) {
+        const addr = XLSX.utils.encode_cell({ r: R, c: C });
+        if (!ws[addr]) continue;
+
+        if (R === 0) {
+          ws[addr].s = {
+            font: { bold: true, sz: 12, color: { rgb: '0F172A' } },
+            alignment: { vertical: 'center', horizontal: 'left' }
+          };
+        } else if (R === 1) {
+          ws[addr].s = {
+            font: { italic: true, sz: 10, color: { rgb: '475569' } },
+            alignment: { vertical: 'center', horizontal: 'left' }
+          };
+        } else if (R === 3) {
+          ws[addr].s = {
+            font: { bold: true, sz: 10, color: { rgb: 'FFFFFF' } },
+            fill: { fgColor: { rgb: '1E293B' } },
+            alignment: { vertical: 'center', horizontal: C === 0 || C === 3 ? 'center' : 'left', wrapText: true },
+            border: borderThin
+          };
+        } else if (R >= 4) {
+          ws[addr].s = {
+            font: { sz: 10, color: { rgb: '0F172A' } },
+            alignment: {
+              wrapText: true,
+              vertical: 'top',
+              horizontal: C === 0 || C === 3 ? 'center' : 'left'
+            },
+            border: borderThin
+          };
+        }
+      }
+    }
 
     // Excel sheet name limit: 31 chars, strip forbidden characters
     const safeName = cat.name.replace(/[:\/?*\[\]]/g, '').slice(0, 31);
