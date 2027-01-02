@@ -4101,10 +4101,11 @@ initApp();
     if (!c) return;
     const displayTitle = getHk3DisplayTitle(c);
 
-    const catBadge = document.getElementById('hk3DetailCatBadge');
-    if (catBadge) {
-      catBadge.textContent = c.category || 'K3';
-      catBadge.className = 'hk3-cat-badge' + (c.category === 'Hygiene' ? ' is-hygiene' : '');
+    const catSel = document.getElementById('hk3DetailCategory');
+    if (catSel) {
+      const curCat = c.category === 'Hygiene' ? 'Hygiene' : 'K3';
+      catSel.value = curCat;
+      catSel.className = 'hk3-cat-select' + (curCat === 'Hygiene' ? ' is-hygiene' : '');
     }
     // Judul K3 (tanggal) dihapus sesuai permintaan
     const statusSel = document.getElementById('hk3DetailStatus');
@@ -4238,6 +4239,22 @@ initApp();
     hk3Cases.sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
     window.hk3RenderCases();
     toast('Catatan progress tersimpan.');
+  };
+
+  window.hk3ChangeCategory = async function (newCategory) {
+    const c = getCurrentCase();
+    if (!c) return;
+    const normalized = newCategory === 'Hygiene' ? 'Hygiene' : 'K3';
+    if ((c.category || 'K3') === normalized) return;
+    c.category = normalized;
+    c.updatedAt = Date.now();
+    await dbPut(c);
+    const catSel = document.getElementById('hk3DetailCategory');
+    if (catSel) {
+      catSel.className = 'hk3-cat-select' + (normalized === 'Hygiene' ? ' is-hygiene' : '');
+    }
+    window.hk3RenderCases();
+    toast(`Kategori kasus diubah ke ${normalized}.`);
   };
 
   window.hk3ChangeStatus = async function (newStatus) {

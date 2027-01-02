@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=14.11" />
+  <link rel="stylesheet" href="style.css?v=14.12" />
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
@@ -944,7 +944,10 @@
     <div class="hk3-modal hk3-modal-lg" role="dialog" aria-modal="true">
       <div class="hk3-modal-header">
         <div class="hk3-detail-head-info">
-          <span id="hk3DetailCatBadge" class="hk3-cat-badge">K3</span>
+          <select id="hk3DetailCategory" class="hk3-cat-select" onchange="hk3ChangeCategory(this.value)" title="Ubah kategori kasus" aria-label="Kategori kasus">
+            <option value="K3">K3</option>
+            <option value="Hygiene">Hygiene</option>
+          </select>
         </div>
         <div class="hk3-detail-head-actions">
           <select id="hk3DetailStatus" class="hk3-status-select" onchange="hk3ChangeStatus(this.value)">
@@ -1026,6 +1029,6 @@
     <div class="hk3-lb-counter" id="hk3LightboxCounter">1 / 1</div>
   </div>
 
-  <script src="app.js?v=14.11"></script>
+  <script src="app.js?v=14.12"></script>
 </body>
 </html>

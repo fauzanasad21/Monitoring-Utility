@@ -2951,3 +2951,45 @@ textarea {
   padding: 8px 16px;
   white-space: nowrap;
 }
+
+
+/* Editable Category Select inside Hygiene & K3 Detail Modal */
+.hk3-cat-select {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: rgba(56, 189, 248, 0.14);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  cursor: pointer;
+  outline: none;
+  font-family: inherit;
+  transition: all 0.16s ease;
+}
+
+.hk3-cat-select:hover,
+.hk3-cat-select:focus {
+  border-color: rgba(56, 189, 248, 0.7);
+  background: rgba(56, 189, 248, 0.22);
+}
+
+.hk3-cat-select.is-hygiene {
+  background: rgba(168, 85, 247, 0.14);
+  color: #c084fc;
+  border-color: rgba(168, 85, 247, 0.35);
+}
+
+.hk3-cat-select.is-hygiene:hover,
+.hk3-cat-select.is-hygiene:focus {
+  border-color: rgba(168, 85, 247, 0.7);
+  background: rgba(168, 85, 247, 0.22);
+}
+
+.hk3-cat-select option {
+  background: var(--modal-bg);
+  color: var(--text-main);
+  text-transform: none;
+}
