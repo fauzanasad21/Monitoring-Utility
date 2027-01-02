@@ -3324,7 +3324,7 @@ window.openPrMrpModal = function(itemId = null) {
           <option value="Done" ${existing?.status === 'Done' ? 'selected' : ''}>Done / Closed</option>
         </select>
       </label>
-      <label>No. PR / MRP (SAP)<input name="docNo" required value="${existing ? escapeHtml(existing.docNo || '') : ''}" placeholder="Contoh: 10023456" /></label>
+      <label>No. PR / MRP<input name="docNo" required value="${existing ? escapeHtml(existing.docNo || '') : ''}" placeholder="Contoh: 10023456" /></label>
       <label>Item No.<input name="itemNo" value="${existing ? escapeHtml(existing.itemNo || '') : '10'}" placeholder="Contoh: 10" /></label>
       <label>Kode Material (opsional)<input name="materialCode" value="${existing ? escapeHtml(existing.materialCode || '') : ''}" placeholder="Contoh: 9.4865.0" /></label>
       <label>Req. Date / Delivery Date<input type="date" name="reqDate" value="${existing ? escapeHtml(existing.reqDate || '') : todayIso}" /></label>
@@ -3652,7 +3652,7 @@ window.exportPrMrpToExcel = function() {
   const statusLabel = statusVal === 'ALL' ? 'Semua Status' : statusVal;
 
   const sheetRows = [
-    [`MONITORING PR / MRP (SAP) — PT Indofood CBP Sukses Makmur Tbk (FID Purwakarta)`],
+    [`MONITORING PR / MRP — PT Indofood CBP Sukses Makmur Tbk (FID Purwakarta)`],
     [`Export: ${formatIndoDate(todayStr)}   |   Jenis: ${typeLabel}   |   Status: ${statusLabel}   |   Total: ${items.length} item`],
     [],
     ['No', 'Jenis', 'No. PR / MRP', 'Item', 'Kode Material', 'Deskripsi / Short Text', 'Qty', 'UoM', 'Req. Date', 'PGrp', 'TJO / Order', 'No. PO', 'Est. Nilai (Rp)', 'Status', 'Catatan']
@@ -3949,6 +3949,7 @@ initApp();
         c.title,
         c.area,
         c.category,
+        c.note || '',
         ...(c.updates || []).map((u) => u.text)
       ].join(' ').toLowerCase();
       return hay.includes(q);
@@ -3971,7 +3972,7 @@ initApp();
       const photos = c.photos || [];
       const cover = photos[0];
       const updates = c.updates || [];
-      const lastUpdate = updates.length ? updates[0].text : '';
+      const lastUpdate = (typeof c.note === 'string') ? c.note.trim() : (updates.length ? updates[0].text : '');
       const isClosed = c.status === 'Closed';
       return `
         <article class="hk3-card" onclick="hk3OpenDetail('${c.id}')">
@@ -4162,17 +4163,10 @@ initApp();
       `).join('');
     }
 
-    const timeline = document.getElementById('hk3Timeline');
-    if (timeline) {
-      const updates = c.updates || [];
-      timeline.innerHTML = updates.length
-        ? updates.map((u) => `
-            <div class="hk3-tl-item ${u.system ? 'is-system' : ''}">
-              <div class="hk3-tl-time">${formatDateTime(u.ts)}</div>
-              <div class="hk3-tl-text">${escapeHtml(u.text)}</div>
-            </div>
-          `).join('')
-        : '<div class="hk3-tl-empty">Belum ada catatan progress. Ketik update di atas.</div>';
+    const noteInput = document.getElementById('hk3ProgressInput');
+    if (noteInput) {
+      const legacyText = (c.updates && c.updates.length) ? (c.updates.find(u => !u.system)?.text || c.updates[0].text || '') : '';
+      noteInput.value = (typeof c.note === 'string') ? c.note : legacyText;
     }
     refreshIcons();
   }
@@ -4223,7 +4217,7 @@ initApp();
   };
 
   window.hk3ProgressKeydown = function (e) {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
       e.preventDefault();
       window.hk3SubmitProgress(e);
     }
@@ -4235,36 +4229,23 @@ initApp();
     if (!c) return;
     const input = document.getElementById('hk3ProgressInput');
     const text = (input?.value || '').trim();
-    if (!text) return;
 
     const now = Date.now();
-    c.updates = c.updates || [];
-    c.updates.unshift({ id: 'u-' + now, text, ts: now, system: false });
+    c.note = text;
     c.updatedAt = now;
     await dbPut(c);
 
     hk3Cases.sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
-    if (input) input.value = '';
-    renderDetail();
     window.hk3RenderCases();
-    toast('Progress berhasil diperbarui.');
+    toast('Catatan progress tersimpan.');
   };
 
   window.hk3ChangeStatus = async function (newStatus) {
     const c = getCurrentCase();
     if (!c || c.status === newStatus) return;
-    const now = Date.now();
     c.status = newStatus;
-    c.updates = c.updates || [];
-    c.updates.unshift({
-      id: 'u-' + now,
-      text: `Status diubah menjadi ${newStatus}`,
-      ts: now,
-      system: true
-    });
-    c.updatedAt = now;
+    c.updatedAt = Date.now();
     await dbPut(c);
-    renderDetail();
     window.hk3RenderCases();
     toast(`Status kasus diubah ke ${newStatus}.`);
   };

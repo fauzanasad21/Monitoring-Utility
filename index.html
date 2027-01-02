@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=14.10" />
+  <link rel="stylesheet" href="style.css?v=14.11" />
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
@@ -186,7 +186,7 @@
           </button>
           <button class="nav-item" data-view="prmrp">
             <i data-lucide="package-search"></i>
-            <span>PR / MRP (SAP)</span>
+            <span>PR / MRP</span>
             <i data-lucide="chevron-right" class="nav-arrow"></i>
           </button>
           <button class="nav-item" data-view="hygiene-k3">
@@ -554,14 +554,14 @@
           </div>
         </section>
 
-        <!-- VIEW: PR / MRP (SAP) -->
+        <!-- VIEW: PR / MRP -->
         <section id="view-prmrp" class="view-section">
           <div class="glass-card prmrp-card">
             <div class="card-header prmrp-header">
               <div class="card-title">
                 <i data-lucide="package-search"></i>
                 <div>
-                  <h3>Monitoring PR &amp; MRP (SAP)</h3>
+                  <h3>Monitoring PR &amp; MRP</h3>
                   <small class="prmrp-subtitle">Data diambil dari export Excel SAP (ME5A / MD04 / MD07 / ZPR) • Bisa filter PR atau MRP</small>
                 </div>
               </div>
@@ -999,18 +999,19 @@
         <!-- RIGHT: Progress & Controls -->
         <div class="hk3-detail-right">
           <div class="hk3-right-head">
-            <h5><i data-lucide="message-square-plus"></i> Update Progress</h5>
+            <h5><i data-lucide="file-pen-line"></i> Catatan Progress</h5>
             <span id="hk3DetailPhotoCount" class="hk3-count-chip">0 foto</span>
           </div>
 
-          <form class="hk3-progress-composer" onsubmit="hk3SubmitProgress(event)">
-            <textarea id="hk3ProgressInput" rows="2" placeholder="Ketik progress terbaru... (Enter kirim, Shift+Enter baris baru)" onkeydown="hk3ProgressKeydown(event)"></textarea>
-            <button type="submit" class="btn-primary hk3-btn-send">
-              <i data-lucide="send"></i> Kirim
-            </button>
+          <form class="hk3-note-form" onsubmit="hk3SubmitProgress(event)">
+            <textarea id="hk3ProgressInput" class="hk3-note-textarea" placeholder="Tulis atau edit keterangan / progress kasus di sini..." onkeydown="hk3ProgressKeydown(event)"></textarea>
+            <div class="hk3-note-actions">
+              <span class="hk3-note-hint">Ctrl+Enter untuk simpan</span>
+              <button type="submit" class="btn-primary hk3-btn-save">
+                <i data-lucide="save"></i> Simpan
+              </button>
+            </div>
           </form>
-
-          <div id="hk3Timeline" class="hk3-timeline"></div>
         </div>
       </div>
     </div>
@@ -1025,6 +1026,6 @@
     <div class="hk3-lb-counter" id="hk3LightboxCounter">1 / 1</div>
   </div>
 
-  <script src="app.js?v=14.10"></script>
+  <script src="app.js?v=14.11"></script>
 </body>
 </html>

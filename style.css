@@ -2900,3 +2900,54 @@ textarea {
     max-height: 55vh;
   }
 }
+
+/* ==================== HK3 CLEAN EDIT-TEXT NOTE PANEL ==================== */
+.hk3-note-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+}
+
+.hk3-note-textarea {
+  flex: 1;
+  width: 100%;
+  min-height: 220px;
+  background: var(--input-bg);
+  border: 1px solid var(--subtle-border);
+  color: var(--text-main);
+  border-radius: 12px;
+  padding: 14px 15px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  line-height: 1.55;
+  resize: none;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hk3-note-textarea:focus {
+  border-color: rgba(56, 189, 248, 0.6);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+}
+
+.hk3-note-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hk3-note-hint {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.hk3-btn-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  white-space: nowrap;
+}
