@@ -1448,7 +1448,7 @@ function bindControls() {
   });
   const momExpConfirm = document.getElementById('btnMomExportConfirm');
   if (momExpConfirm) momExpConfirm.addEventListener('click', exportMomToExcel);
-  const _pdfClose = document.getElementById('pdfModalClose'); if (_pdfClose) _pdfClose.addEventListener('click', () => {
+  document.getElementById('pdfModalClose').addEventListener('click', () => {
     document.getElementById('pdfModalBackdrop').classList.remove('open');
     const frame = document.getElementById('pdfPreviewFrame');
     if (frame.src && frame.src.startsWith('blob:')) URL.revokeObjectURL(frame.src);
@@ -2440,7 +2440,7 @@ window.openMomPointModal = function(categoryId, itemId = null) {
       displayEl.classList.remove('placeholder');
       displayEl.innerHTML = selectedPics.map(p => {
         const c = getMomPicColor(p);
-        return `<span class="mom-pic-chip" style="--pic-bg:${c.bg};--pic-border:${c.border};--pic-fg:${c.fg};">${escapeHtml(p)}</span>`;
+        return `<span class="mom-pic-chip" style="--pic-bg:${c.bg};--pic-border:${c.border};--pic-fg:${c.fg};">${escapeHtml(p)}<button type="button" class="mom-pic-chip-remove" data-remove-pic="${escapeHtml(p)}" title="Hapus PIC">×</button></span>`;
       }).join('');
     } else {
       displayEl.classList.add('placeholder');
@@ -2820,7 +2820,7 @@ window.exportMomToExcel = function() {
 
   // Sheet 1: Ringkasan
   const summaryRows = [
-    ['MINUTES OF MEETING (MoM) — UTILITY ENGINEERING MANAGEMENT PURWAKARTA'],
+    ['MINUTES OF MEETING (MoM) — MONITORING TEKNIK UTILITY PURWAKARTA'],
     [`Tanggal Export: ${formatIndoDate(todayStr)}`],
     [],
     ['No', 'Kategori MoM', 'Total Poin', 'Open', 'Closed', 'Persentase Selesai (%)']

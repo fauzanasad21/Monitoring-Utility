@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Utility Engineering Management — Utility & Kontrak Service</title>
+  <title>Monitoring Teknik Utility — Utility & Kontrak Service</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -38,7 +38,7 @@
         <div class="login-brand-icon">
           <i data-lucide="cpu"></i>
         </div>
-        <span>UTILITY ENGINEERING MANAGEMENT</span>
+        <span>MONITORING TEKNIK UTILITY</span>
       </div>
 
       <div class="login-card">
@@ -124,7 +124,7 @@
             <i data-lucide="cpu"></i>
           </div>
           <div>
-            <h1 class="brand-title">UTILITY ENGINEERING MANAGEMENT</h1>
+            <h1 class="brand-title">MONITORING TEKNIK UTILITY</h1>
             <p class="brand-subtitle">PT Indofood CBP Sukses Makmur Tbk • FID Purwakarta <span class="pill pill-emerald" style="margin-left:6px;font-size:0.62rem;">v13.4</span></p>
           </div>
         </div>
@@ -613,6 +613,7 @@
         <h3 id="pdfModalTitle">Pratinjau Dokumen PDF</h3>
         <div style="display:flex;gap:8px;align-items:center;">
           <a id="pdfDownloadLink" class="btn-secondary" download>Unduh PDF</a>
+          <button type="button" id="pdfModalClose"><i data-lucide="x"></i></button>
         </div>
       </div>
       <iframe id="pdfPreviewFrame" class="pdf-frame" title="Pratinjau PDF"></iframe>
@@ -628,6 +629,7 @@
           <h3 id="approvalModalTitle">Progress Approval Proposal</h3>
           <p id="approvalModalSub" style="font-size:0.75rem;color:var(--text-muted);margin-top:2px;"></p>
         </div>
+        <button type="button" id="approvalModalClose"><i data-lucide="x"></i></button>
       </div>
       <div id="approvalModalBody" class="modal-body"></div>
     </div>
@@ -641,6 +643,7 @@
           <i data-lucide="file-check-2" style="color:var(--cyan);"></i>
           <h3 id="importReportTitle">Hasil Import Progress Proposal</h3>
         </div>
+        <button type="button" id="importReportClose"><i data-lucide="x"></i></button>
       </div>
       <div id="importReportBody" class="modal-body"></div>
     </div>
@@ -655,6 +658,7 @@
           <h3>Export Kontrak Service ke Excel (.xlsx)</h3>
           <p style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">Pilih kontrak yang ingin ditarik. File Excel otomatis dibuat <strong>1 sheet simple</strong> (<code>Form Import</code>) agar mudah diedit &amp; di-import kembali.</p>
         </div>
+        <button type="button" id="exportModalClose"><i data-lucide="x"></i></button>
       </div>
       <div class="modal-body">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -685,6 +689,7 @@
           <h3>Import Form Excel (.xlsx)</h3>
           <p style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">Unduh form template terlebih dahulu agar format kolom &amp; dropdown sesuai saat di-import.</p>
         </div>
+        <button type="button" id="importBulkModalClose"><i data-lucide="x"></i></button>
       </div>
       <div class="modal-body">
         <div class="import-bulk-step">
@@ -727,6 +732,7 @@
           <h3>Export Minutes of Meeting (.xlsx)</h3>
           <p style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">Pilih kategori MoM yang ingin diekspor. Setiap kategori dibuat menjadi sheet tersendiri disertai sheet ringkasan.</p>
         </div>
+        <button type="button" id="momExportModalClose" aria-label="Tutup"><i data-lucide="x"></i></button>
       </div>
       <div class="modal-body">
         <div class="mom-export-toolbar">
