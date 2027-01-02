@@ -2113,6 +2113,7 @@ const MOM_CATEGORIES = [
   { id: 'sparepart', name: 'MoM Sparepart' }
 ];
 
+window.activeMomCategoryId = window.activeMomCategoryId || 'utility';
 let activeMomCategoryId = 'utility';
 
 function ensureMomState() {
@@ -2133,11 +2134,12 @@ function getMomCategoryObj(catId) {
 
 window.selectMomCategory = function(catId) {
   activeMomCategoryId = catId;
+  window.activeMomCategoryId = catId;
   renderMomView(document.getElementById('globalSearch').value.trim().toLowerCase());
   lucide.createIcons();
 };
 
-function renderMomView(q = '') {
+window.renderMomView = function renderMomView(q = '') {
   const tabsEl = document.getElementById('momTabs');
   const summaryEl = document.getElementById('momSummaryBar');
   const tbodyEl = document.getElementById('momTableBody');
@@ -2165,10 +2167,6 @@ function renderMomView(q = '') {
   const closedTotal = totalCount - openTotal;
 
   summaryEl.innerHTML = `
-    <div class="mom-summary-title">
-      <i data-lucide="folder-open" style="width:16px;height:16px;color:var(--cyan);"></i>
-      <span>${escapeHtml(activeCat.name)}</span>
-    </div>
     <div class="mom-summary-stats">
       <span class="pill pill-blue">Total: ${totalCount}</span>
       <span class="pill pill-amber">Open: ${openTotal}</span>

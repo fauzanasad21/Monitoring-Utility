@@ -977,11 +977,12 @@ body {
   border-color:currentColor;
   box-shadow:0 0 0 2px rgba(6,182,212,.18);
 }
-.mom-toolbar { display:flex; align-items:center; justify-content:flex-end; gap:9px; margin:0; }
+.mom-toolbar { display:flex; align-items:center; justify-content:flex-end; gap:14px; flex-wrap:wrap; margin:16px 0 12px; }
+.mom-filter-group { display:inline-flex; align-items:center; gap:9px; }
 .mom-filter-label { color:var(--text-muted); font-size:.75rem; font-weight:700; }
 .mom-status-filter { min-width:150px; cursor:pointer; }
 .mom-table { min-width:760px; }
-.mom-topic-text { color:var(--text-main); font-weight:700; line-height:1.5; white-space:normal; }
+.mom-topic-text { color:var(--text-main); font-weight:700; line-height:1.5; white-space:pre-wrap; word-break:break-word; }
 .mom-topic-meta { color:var(--text-muted); font-size:.7rem; line-height:1.5; margin-top:5px; white-space:normal; }
 .mom-empty-state { text-align:center; padding:34px 16px !important; color:var(--text-muted); }
 .mom-empty-state strong, .mom-empty-state span { display:block; }
